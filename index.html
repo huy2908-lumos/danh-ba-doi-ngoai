@@ -151,6 +151,14 @@ article.d{padding:22px 22px 60px;position:sticky;top:0;align-self:start;max-heig
 .qcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .qc{border:1px solid var(--rule);border-top:4px solid var(--gov);border-radius:4px;background:var(--card);padding:14px 16px;text-align:left;display:grid;gap:6px}
 .qc b{font:600 19px Literata,serif}
+.kt th.n,.kt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kt td.n b{font-weight:600}
+.kt tr.tot td{background:var(--soft);font-weight:600}
+.kf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.kf select,.kf input{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--card);color:inherit}
+.kf input{min-width:200px;flex:1 1 260px}
+.kf select{width:auto;flex:0 0 auto;max-width:100%}
+.kbar{display:block;height:4px;background:var(--gov);border-radius:2px;margin-top:3px;opacity:.55}
 .qsum{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .qsum span{border:1px solid var(--rule);border-radius:4px;padding:6px 10px;font-size:13.5px;background:var(--card)}
 .qsum span b{font:600 17px Literata,serif;margin-right:4px}
@@ -190,6 +198,8 @@ article.d{padding:22px 22px 60px;position:sticky;top:0;align-self:start;max-heig
  .tabs{display:none}
 }
 @media(max-width:600px){.pt{min-width:0}.pt thead{display:none}.pt tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;padding:10px 8px;border-bottom:1px solid var(--rule)}.pt tr.og{display:block}.pt td{border:0;padding:0}.pt td.full{grid-column:1/-1}.pt td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut)}.pt input{font-size:16px}.tw{border:0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}.stat span{font-size:11px;display:block;line-height:1.25}.g2{grid-template-columns:minmax(0,1fr)}.seal{width:48px;height:48px}.stat b{font-size:20px}.fl{grid-template-columns:96px minmax(0,1fr)}.tl li{grid-template-columns:110px minmax(0,1fr)}.right .tag{display:none}}
+@media(max-width:600px){.pt.kt{min-width:var(--kw,760px)}.pt.kt thead{display:table-header-group}.pt.kt tr{display:table-row}.pt.kt td{padding:6px 8px;border-bottom:1px solid var(--rule);font-size:13px}.kt-w .tw{border:1px solid var(--rule)}.kt .stk{position:sticky;left:0;background:var(--card);z-index:1;box-shadow:1px 0 0 var(--rule)}.kf select{flex:1 1 100%}}
+.kt .stk{background:var(--card)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -204,7 +214,7 @@ article.d{padding:22px 22px 60px;position:sticky;top:0;align-self:start;max-heig
   <div class="stats" id="stats"></div>
   <div class="acts"><button class="btn p" data-a="card" style="display:inline-flex;gap:8px;align-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg>Quét danh thiếp</button><button class="btn g" data-a="csv">Xuất CSV</button><button class="btn g" data-a="add">+ Thêm thầy cô</button></div>
  </div>
- <nav class="tabs" role="tablist"><button class="tab" data-v="p" role="tab">Danh bạ</button><button class="tab" data-v="o" role="tab">Trường &amp; cơ quan</button><button class="tab" data-v="e" role="tab">Sự kiện</button><button class="tab" data-v="m" role="tab">Gửi thư</button><button class="tab" data-v="q" role="tab">Đề xuất quà</button><button class="tab" data-v="b" role="tab">Sinh nhật &amp; bổ sung</button><button class="tab" data-v="g" role="tab">Nhật ký cập nhật</button></nav>
+ <nav class="tabs" role="tablist"><button class="tab" data-v="p" role="tab">Danh bạ</button><button class="tab" data-v="o" role="tab">Trường &amp; cơ quan</button><button class="tab" data-v="k" role="tab">Kết quả đối ngoại</button><button class="tab" data-v="e" role="tab">Sự kiện</button><button class="tab" data-v="m" role="tab">Gửi thư</button><button class="tab" data-v="q" role="tab">Đề xuất quà</button><button class="tab" data-v="b" role="tab">Sinh nhật &amp; bổ sung</button><button class="tab" data-v="g" role="tab">Nhật ký cập nhật</button></nav>
 </header>
 
 <div class="app" id="app">
@@ -252,8 +262,8 @@ const nd=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,
 const EV=['20/11/2022','Tết 2024','20/11/2024','Tết 2025','Sự kiện MV 16/11/2025','Tết 2026','Khách mời 8/8/2026','Đề xuất 20/11/2026','Đề xuất Tết 2027'];
 const GRP=['1. Ban Giám hiệu / HĐT','2. Trưởng/Phó Khoa – Phòng – TT – Viện','3. Giảng viên / Thư ký / Đầu mối'];
 const LV=['A – Thân thiết','B – Thường xuyên','C – Có kết nối','D – Chưa tương tác'];
-const st={v:'p',c:'',eid:'',m:'all',sel:null,mo:'',mr:new Set(),mc:'',pid:'',qq:'',qo:'',qs:true,q:'',kv:'',org:'',pic:'',grp:new Set(),lv:new Set(),ph:false,t27:false};
-let EVT={},PR={},P={},O={},LOG=[],db=null,canW=true,sample=null,dl=null,loaded=0;
+const st={v:'p',c:'',eid:'',m:'all',sel:null,mo:'',mr:new Set(),mc:'',pid:'',qq:'',qo:'',qs:true,q:'',kv:'',org:'',pic:'',grp:new Set(),lv:new Set(),ph:false,t27:false,kq:'',ko:'',kt:'tr',ks:'lead'};
+let KPI=null,EVT={},PR={},P={},O={},LOG=[],db=null,canW=true,sample=null,dl=null,loaded=0;
 const lvk=l=>(l||'D')[0];
 const ini=n=>{const w=String(n||'?').replace(/\(.*?\)/g,'').trim().split(/\s+/);return (w[w.length-1]||'?')[0].toUpperCase()};
 const oidOf=n=>nd(n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'khac';
@@ -306,11 +316,12 @@ function render(){
  document.querySelectorAll('.pOnly').forEach(e=>e.classList.toggle('hide',st.v!=='p'));
  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===st.m));
  document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-selected',b.dataset.c===st.c));
- const L=$('#list'),solo=st.v==='m'||st.v==='q'||st.v==='e';
+ const L=$('#list'),solo=st.v==='m'||st.v==='q'||st.v==='e'||st.v==='k';
  $('#app').classList.toggle('solo',solo);$('#lh').classList.toggle('hide',solo);$('#cnt').classList.toggle('hide',solo);
  if(!loaded){return}
  if(st.v==='m'){renderMail(L);return}
  if(st.v==='e'){renderEv(L);return}
+ if(st.v==='k'){renderK(L);return}
  if(st.v==='q'){renderQ(L);return}
  if(!people().length&&st.v==='p'){$('#cnt').textContent='Danh bạ chưa có dữ liệu';L.innerHTML=`<div class="empty"><p>Danh bạ đang trống. Nạp bộ dữ liệu gốc (246 thầy cô · 53 trường) từ file DS_DOI_NGOAI v3 + DS Quà Tết 2027.</p>${canW?'<button class="btn p" data-a="seed">Nạp dữ liệu gốc</button>':''}<p class="note" id="sm"></p></div>`;return}
  if(st.v==='p'){
@@ -343,10 +354,10 @@ function detail(){
   <div class="sec"><h3>Lịch sử quà tặng &amp; mời sự kiện</h3><ul class="tl">${keys.map(k=>`<li class="${h[k]?'':'no'}"><span>${E(k)}</span><span>${E(h[k]||'—')}</span></li>`).join('')}</ul></div>
   <div class="dact">${canW?`<button class="btn p" data-a="edit">Sửa hồ sơ</button>`:''}<button class="btn" data-a="copyall">Sao chép thông tin</button>${canW?`<button class="btn" data-a="del">Xóa</button>`:''}</div></div>`;
  }else if(t==='o'&&O[id]){
-  const o=O[id],ps=people().filter(p=>p.orgId===id).sort((a,b)=>(a.group||'9').localeCompare(b.group||'9')),c=o.crm||{};
+  const o=O[id],ps=people().filter(p=>p.orgId===id).sort((a,b)=>(a.group||'9').localeCompare(b.group||'9')),kr=kOrg(id),c=kr||o.crm||{};
   B.innerHTML=`<div class="dos"><div class="dh"><span class="av">${E((o.type||'Đ')[0])}</span><div><h2>${E(o.name)}</h2><p>${E([o.type,o.kv].filter(Boolean).join(' · '))}</p></div></div>
   <dl style="margin:0">${fl('Tên đầy đủ',o.fullName,1)}${fl('Địa chỉ',o.addr,1)}${fl('Tổng đài',o.tel,1)}${fl('Mã số thuế',o.mst,1)}${fl('Website',o.web)}${fl('Phụ trách CRM',o.crmOwner)}${fl('Đánh giá',o.eval)}${fl('Ghi chú',o.note)}</dl>
-  ${o.crm?`<div class="sec"><h3>Số liệu CRM (11/02/2026) &amp; điểm chạm</h3><div class="crm">${[['Lead',c['Lead']],['PCL',c['PCL']],['Deal PY',c['Deal PY']],['Deal PTN',c['Deal PTN']],['Sự kiện',c['Sự kiện']],['Lượt quà',(o.touch||{})['quà']],['Lượt mời',(o.touch||{})['mời']]].map(([l,v])=>`<div><b>${E(v===''||v==null?'–':Number(v).toLocaleString('vi-VN'))}</b><span>${l}</span></div>`).join('')}</div></div>`:''}
+  ${(kr||o.crm)?`<div class="sec"><h3>Số liệu CRM (${kr?E(fmtD(KPI.at)):'11/02/2026'}) &amp; điểm chạm</h3><div class="crm">${[['Lead',c['Lead']],['PCL',c['PCL']],['Việc làm PY',c['Deal PY']],['TN dự bị PTN',c['Deal PTN']],['Sự kiện CRM',c['Sự kiện']],['Sự kiện ghi nhận',evCnt(id)],['Lượt quà',(o.touch||{})['quà']],['Lượt mời',(o.touch||{})['mời']]].map(([l,v])=>`<div><b>${E(v===''||v==null?'–':Number(v).toLocaleString('vi-VN'))}</b><span>${l}</span></div>`).join('')}</div></div>`:''}
   ${evOrg(id).length?`<div class="sec"><h3>Sự kiện với trường</h3><ul class="evs">${evOrg(id).map(([eid,e])=>`<li><span>${E(fmtD(e.date)||'Chưa rõ ngày')}</span><span><button class="cp" style="padding:0" data-e="${E(eid)}">${E(e.name)}</button> <span class="stat-badge ${e.status==='Đã tổ chức'?'':'ok'}">${E(e.status||'')}</span></span></li>`).join('')}</ul></div>`:''}
   <div class="sec"><h3>${ps.length} thầy cô · đầu mối</h3>${ps.map(p=>`<button class="row" style="padding:9px 0" data-p="${E(p.id)}"><span class="av ${lvk(p.level)}">${E(ini(p.name))}</span><span><div class="nm">${E((p.dx?p.dx+' ':'')+p.name)}</div><div class="sub">${E([p.role,p.unit].filter(Boolean).join(' · '))}</div></span><span class="ph">${E(p.phone||'')}</span></button>`).join('')||'<p class="note">Chưa có người liên hệ.</p>'}</div>
   <div class="dact">${canW?`<button class="btn p" data-a="oedit">Sửa thông tin trường</button><button class="btn" data-a="addhere">+ Thêm người vào trường</button>`:''}</div></div>`;
@@ -626,7 +637,7 @@ function eAddModal(){
  $('#qa').addEventListener('input',f);f();$('#qa').focus();
 }
 async function eSet(gid,obj){try{await db.doc('events/'+st.eid).update({guests:{[gid]:obj},updatedAt:new Date().toISOString()})}catch(e){toast('Không lưu được: '+(e.code||''))}}
-function moreSheet(){md.innerHTML=`<h2 class="serif">Chức năng khác</h2><div class="rcp">${[['v','q','Đề xuất quà 20/11 · Tết'],['v','o','Trường & cơ quan'],['v','b','Sinh nhật & bổ sung thông tin'],['v','g','Nhật ký cập nhật'],['a','card','Quét danh thiếp'],['a','queue','Danh thiếp chờ cập nhật'],['a','add','Thêm thầy cô / đối tác'],['a','csv','Xuất danh bạ (CSV)']].map(([k,v,l])=>`<button class="btn" style="text-align:left" data-${k}="${v}" data-close="1">${l}</button>`).join('')}</div><div class="mf"><button class="btn" data-a="close">Đóng</button></div>`;ov.classList.add('on')}
+function moreSheet(){md.innerHTML=`<h2 class="serif">Chức năng khác</h2><div class="rcp">${[['v','k','Kết quả đối ngoại (Lead · PY · PTN · Sự kiện)'],['v','q','Đề xuất quà 20/11 · Tết'],['v','o','Trường & cơ quan'],['v','b','Sinh nhật & bổ sung thông tin'],['v','g','Nhật ký cập nhật'],['a','card','Quét danh thiếp'],['a','queue','Danh thiếp chờ cập nhật'],['a','add','Thêm thầy cô / đối tác'],['a','csv','Xuất danh bạ (CSV)']].map(([k,v,l])=>`<button class="btn" style="text-align:left" data-${k}="${v}" data-close="1">${l}</button>`).join('')}</div><div class="mf"><button class="btn" data-a="close">Đóng</button></div>`;ov.classList.add('on')}
 /* ---------- mail ---------- */
 const nmP=p=>[p.dx,p.name].filter(Boolean).join(' ');
 const optP=p=>nmP(p)+' — '+oN(p);
@@ -657,9 +668,12 @@ document.addEventListener('change',e=>{
  else if(t.id==='e_cat'){regDx()}
  else if(t.id==='e_addr'){$('#e_addrx').dataset.ai='';addrBox()}
  else if(t.id==='qo'){st.qo=t.value;render()}
+ else if(t.id==='ko'){st.ko=t.value;render()}
+ else if(t.id==='kt'){st.kt=t.value;render()}
+ else if(t.id==='ks'){st.ks=t.value;render()}
  else if(t.id==='qs'){st.qs=t.checked;render()}
 });
-document.addEventListener('input',e=>{if(e.target.id==='mc')st.mc=e.target.value;if(e.target.id==='qq'){st.qq=e.target.value;clearTimeout(st.qt2);st.qt2=setTimeout(()=>{render();const q=$('#qq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},250)}});
+document.addEventListener('input',e=>{if(e.target.id==='mc')st.mc=e.target.value;if(e.target.id==='kq'){st.kq=e.target.value;clearTimeout(st.qt3);st.qt3=setTimeout(()=>{render();const q=$('#kq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},250)}if(e.target.id==='qq'){st.qq=e.target.value;clearTimeout(st.qt2);st.qt2=setTimeout(()=>{render();const q=$('#qq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},250)}});
 
 /* ---------- proposals ---------- */
 const GIFTS=['VIP','VIP + Lịch','Hộp quà','Hộp quà + Lịch','Lịch','Giỏ trái cây','Giỏ hoa','Kệ hoa','Chậu hoa lan','Bó hoa + Giỏ trái cây','Áo An Phước','Voucher An Phước','Thùng bia'];
@@ -743,6 +757,54 @@ async function qlock(btn){
   await logIt('Chốt đề xuất quà',pr.name+' – '+sr.length+' người');close();toast('Đã chốt')}catch(e){toast('Không chốt được: '+(e.code||''));btn.disabled=false}
 }
 async function loadX(){if(window.XLSX)return;await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+
+/* ---------- kết quả đối ngoại (CRM) ---------- */
+const nf=v=>Number(v||0).toLocaleString('vi-VN');
+const pct=(a,b)=>b?(a/b*100).toLocaleString('vi-VN',{maximumFractionDigits:1})+'%':'–';
+function kRows(){if(!KPI)return[];const c=KPI.cols;return KPI.rows.map(r=>{const o={};c.forEach((k,i)=>o[k]=r[i]);return o})}
+function evCnt(oid){return oid?Object.values(EVT).filter(e=>(e.orgs||[]).includes(oid)&&(e.date||'9')<=today()).length:0}
+function kOrg(oid){const rs=kRows().filter(r=>r.orgId===oid);if(!rs.length)return null;const s=k=>rs.reduce((a,r)=>a+(+r[k]||0),0);return {'Lead':s('lead'),'PCL':s('pcl'),'Deal PY':s('py'),'Deal PTN':s('ptn'),'Sự kiện':s('sk')}}
+const KT={tr:['Trường (mọi loại)',r=>/trường/i.test(r.type)],lk:['Trường liên kết',r=>r.type==='Trường liên kết'],gov:['Cơ quan chính quyền',r=>/cơ quan/i.test(r.type)],dt:['Đối tác DN / tổ chức',r=>/^đối tác/i.test(r.type)],all:['Tất cả',()=>true]};
+const KS={lead:'Lead',py:'Việc làm PY',ptn:'TN dự bị PTN',rpy:'Tỷ lệ PY/Lead',rptn:'Tỷ lệ PTN/Lead',sk:'Sự kiện',name:'Tên trường'};
+function kFilt(noOwner){const ws=nd(st.kq).split(/\s+/).filter(Boolean);
+ return kRows().filter(r=>KT[st.kt][1](r)&&(noOwner||!st.ko||r.owner===st.ko||(r.sup||'').split(/,\s*/).includes(st.ko))&&ws.every(w=>nd(r.name+' '+r.owner+' '+r.sup+' '+(O[r.orgId]?O[r.orgId].name:'')).includes(w)))}
+function kSort(rs){const k=st.ks,v=r=>k==='rpy'?(r.lead?r.py/r.lead:-1):k==='rptn'?(r.lead?r.ptn/r.lead:-1):k==='sk'?(+r.sk||0)+evCnt(r.orgId):+r[k]||0;
+ return k==='name'?rs.sort((a,b)=>kNm(a).localeCompare(kNm(b),'vi')):rs.sort((a,b)=>v(b)-v(a)||b.lead-a.lead)}
+const kNm=r=>O[r.orgId]?O[r.orgId].name:r.name.replace(/^TRƯỜNG\s+/i,'').toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase()).replace(/\bĐại Học\b/g,'ĐH').replace(/\bCao Đẳng\b/g,'CĐ').replace(/\bThành Phố Hồ Chí Minh\b/g,'TP.HCM');
+const kSum=rs=>{const s={n:rs.length,lead:0,pcl:0,py:0,ptn:0,sk:0,ev:0};const seen=new Set();rs.forEach(r=>{['lead','pcl','py','ptn','sk'].forEach(k=>s[k]+=+r[k]||0);if(r.orgId&&!seen.has(r.orgId)){seen.add(r.orgId);s.ev+=evCnt(r.orgId)}});return s};
+function kOwners(rs){const m={};rs.forEach(r=>{const k=r.owner||'(chưa gán)';(m[k]=m[k]||[]).push(r)});return Object.entries(m).map(([k,v])=>[k,kSum(v),v.filter(r=>r.py>0||r.ptn>0).length]).sort((a,b)=>b[1].lead-a[1].lead)}
+function renderK(L){
+ if(!KPI){L.innerHTML='<div class="wrap"><div class="qh"><h2 class="serif">Kết quả đối ngoại</h2></div><p class="note">Chưa có số liệu CRM. Gửi file "Danh sách đối tác" (xuất từ CRM) trong khung chat để cập nhật.</p></div>';return}
+ const all=kRows(),rs=kSort(kFilt()),S=kSum(rs),own=kOwners(kFilt(true)),mx=Math.max(1,...rs.map(r=>+r.lead||0));
+ const owners=[...new Set([...all.map(r=>r.owner),...all.flatMap(r=>(r.sup||'').split(/,\s*/))].filter(Boolean))].sort((a,b)=>a.split(' ').pop().localeCompare(b.split(' ').pop(),'vi'));
+ const tiles=[['Đơn vị',S.n],['Lead',nf(S.lead)],['PCL',nf(S.pcl)],['Việc làm PY',nf(S.py)],['TN dự bị PTN',nf(S.ptn)],['PY/Lead',pct(S.py,S.lead)],['PTN/Lead',pct(S.ptn,S.lead)],['Sự kiện (CRM)',nf(S.sk)],['Sự kiện ghi nhận',S.ev]];
+ L.innerHTML=`<div class="wrap kt-w"><div class="qh"><div><h2 class="serif" style="margin:0">Kết quả đối ngoại theo trường</h2><p class="note" style="margin:4px 0 0">Số liệu CRM chốt ngày ${E(fmtD(KPI.at))} · nguồn: ${E(KPI.src||'CRM')} · lũy kế từ khi tạo đối tác</p></div><button class="btn p" data-a="kxlsx">Xuất Excel</button></div>
+ <div class="kf"><input id="kq" type="search" placeholder="Tìm trường, nhân sự…" value="${E(st.kq)}"><select id="kt" aria-label="Loại đối tác">${Object.entries(KT).map(([k,[l]])=>`<option value="${k}" ${k===st.kt?'selected':''}>${l}</option>`).join('')}</select><select id="ko" aria-label="Nhân sự"><option value="">Tất cả nhân sự</option>${owners.map(o=>`<option ${o===st.ko?'selected':''}>${E(o)}</option>`).join('')}</select><select id="ks" aria-label="Sắp xếp">${Object.entries(KS).map(([k,l])=>`<option value="${k}" ${k===st.ks?'selected':''}>Xếp theo: ${l}</option>`).join('')}</select></div>
+ <div class="qsum">${tiles.map(([k,v])=>`<span><b>${v}</b>${k}</span>`).join('')}</div>
+ <h3 class="serif" style="margin:18px 0 8px">Theo nhân sự phụ trách</h3>
+ <div class="tw"><table class="pt kt" style="min-width:760px"><thead><tr><th class="stk">Nhân sự phụ trách</th><th class="n">Đơn vị</th><th class="n">Lead</th><th class="n">Việc làm PY</th><th class="n">PY/Lead</th><th class="n">TN dự bị PTN</th><th class="n">PTN/Lead</th><th class="n">Sự kiện CRM</th><th class="n">Sự kiện ghi nhận</th><th class="n">Đơn vị có chuyển đổi</th></tr></thead><tbody>
+ ${own.map(([k,s,c])=>`<tr${k===st.ko?' style="background:var(--soft)"':''}><td class="stk"><b>${E(k)}</b></td><td class="n">${s.n}</td><td class="n">${nf(s.lead)}</td><td class="n"><b>${nf(s.py)}</b></td><td class="n">${pct(s.py,s.lead)}</td><td class="n"><b>${nf(s.ptn)}</b></td><td class="n">${pct(s.ptn,s.lead)}</td><td class="n">${nf(s.sk)}</td><td class="n">${s.ev||''}</td><td class="n">${c}/${s.n}</td></tr>`).join('')}</tbody></table></div>
+ <h3 class="serif" style="margin:22px 0 8px">Theo trường · đơn vị <span class="note" style="font:400 13px 'Be Vietnam Pro',sans-serif">(${rs.length})</span></h3>
+ <div class="tw"><table class="pt kt" style="min-width:1080px"><thead><tr><th class="n">#</th><th class="stk">Trường / đơn vị</th><th>Phụ trách · hỗ trợ</th><th class="n">Lead</th><th class="n">PCL</th><th class="n">Việc làm PY</th><th class="n">PY/Lead</th><th class="n">TN dự bị PTN</th><th class="n">PTN/Lead</th><th class="n">Ngành nghề</th><th class="n">Sự kiện CRM</th><th class="n">Sự kiện ghi nhận</th><th class="n">Thầy cô</th></tr></thead><tbody>
+ ${rs.map((r,i)=>{const o=O[r.orgId],n=o?cntOf(r.orgId):0;return `<tr><td class="n note">${i+1}</td><td class="stk" style="min-width:200px">${o?`<button class="cp" style="padding:0;font-size:14px;text-align:left" data-o="${E(r.orgId)}"><b>${E(o.name)}</b></button>`:`<b>${E(kNm(r))}</b>`}<div class="note">${E(r.type)}${r.mst&&r.mst!=='-'?' · MST '+E(r.mst):''}</div><span class="kbar" style="width:${Math.round((+r.lead||0)/mx*100)}%"></span></td><td>${E(r.owner)}${r.sup?`<div class="note">${E(r.sup)}</div>`:''}</td><td class="n">${nf(r.lead)}</td><td class="n">${nf(r.pcl)}</td><td class="n"><b>${nf(r.py)}</b></td><td class="n">${pct(r.py,r.lead)}</td><td class="n"><b>${nf(r.ptn)}</b></td><td class="n">${pct(r.ptn,r.lead)}</td><td class="n">${nf(r.nganh)}</td><td class="n">${nf(r.sk)}</td><td class="n">${evCnt(r.orgId)||''}</td><td class="n">${n||''}</td></tr>`}).join('')||'<tr><td colspan="13" class="note">Không có đơn vị nào khớp bộ lọc.</td></tr>'}
+ ${rs.length?`<tr class="tot"><td></td><td>Tổng cộng</td><td></td><td class="n">${nf(S.lead)}</td><td class="n">${nf(S.pcl)}</td><td class="n">${nf(S.py)}</td><td class="n">${pct(S.py,S.lead)}</td><td class="n">${nf(S.ptn)}</td><td class="n">${pct(S.ptn,S.lead)}</td><td></td><td class="n">${nf(S.sk)}</td><td class="n">${S.ev||''}</td><td></td></tr>`:''}</tbody></table></div>
+ <p class="note" style="margin:10px 0 24px">Lead: hồ sơ ứng viên lấy về · PCL: lead đủ điều kiện · Việc làm PY: deal chuyển đổi chương trình việc làm · TN dự bị PTN: deal chuyển sang tiếng Nhật dự bị · Sự kiện CRM: số sự kiện ghi trên CRM · Sự kiện ghi nhận: sự kiện đã tổ chức có trong sổ này. Bấm tên trường để mở hồ sơ.</p></div>`;
+}
+async function kxlsx(){
+ try{await loadX()}catch(e){toast('Không tải được thư viện Excel');return}
+ const rs=kSort(kFilt()),S=kSum(rs),own=kOwners(kFilt(true)),d=fmtD(KPI.at);
+ const h=['STT','Trường / đơn vị','Loại','Nhân sự phụ trách','Nhân sự hỗ trợ','Lead','PCL','Việc làm PY','Tỷ lệ PY/Lead','TN dự bị PTN','Tỷ lệ PTN/Lead','Ngành nghề','Sự kiện (CRM)','Sự kiện ghi nhận','Số thầy cô trong danh bạ'];
+ const r1=v=>v==='–'?'':v;
+ const a1=[['KẾT QUẢ ĐỐI NGOẠI THEO TRƯỜNG – SỐ LIỆU CRM CHỐT '+d],['Ban Đối ngoại – Esuhai Group · Bộ lọc: '+KT[st.kt][0]+(st.ko?' · Nhân sự: '+st.ko:'')+(st.kq?' · Từ khóa: '+st.kq:'')+' · Ngày xuất: '+new Date().toLocaleDateString('vi-VN')],[],h,
+  ...rs.map((r,i)=>[i+1,O[r.orgId]?O[r.orgId].name:kNm(r),r.type,r.owner,r.sup,+r.lead||0,+r.pcl||0,+r.py||0,r1(pct(r.py,r.lead)),+r.ptn||0,r1(pct(r.ptn,r.lead)),+r.nganh||0,+r.sk||0,evCnt(r.orgId),O[r.orgId]?cntOf(r.orgId):0]),
+  ['','TỔNG CỘNG','','','',S.lead,S.pcl,S.py,r1(pct(S.py,S.lead)),S.ptn,r1(pct(S.ptn,S.lead)),'',S.sk,S.ev,'']];
+ const w1=XLSX.utils.aoa_to_sheet(a1);w1['!merges']=[0,1].map(r=>({s:{r,c:0},e:{r,c:h.length-1}}));w1['!cols']=[5,42,20,22,34,9,8,11,11,12,12,10,11,11,12].map(w=>({wch:w}));w1['!autofilter']={ref:XLSX.utils.encode_range({s:{r:3,c:0},e:{r:3+rs.length,c:h.length-1}})};
+ const h2=['Nhân sự phụ trách','Số đơn vị','Lead','Việc làm PY','Tỷ lệ PY/Lead','TN dự bị PTN','Tỷ lệ PTN/Lead','Sự kiện (CRM)','Sự kiện ghi nhận','Đơn vị có chuyển đổi'];
+ const w2=XLSX.utils.aoa_to_sheet([['KẾT QUẢ THEO NHÂN SỰ PHỤ TRÁCH – CRM '+d],[],h2,...own.map(([k,s,c])=>[k,s.n,s.lead,s.py,r1(pct(s.py,s.lead)),s.ptn,r1(pct(s.ptn,s.lead)),s.sk,s.ev,c])]);w2['!cols']=[26,10,10,12,12,12,12,12,14,16].map(w=>({wch:w}));
+ const w3=XLSX.utils.aoa_to_sheet([['GIẢI THÍCH CHỈ SỐ'],['Lead','Hồ sơ ứng viên lấy về từ trường/đơn vị (lũy kế trên CRM)'],['PCL','Lead đủ điều kiện (qualified)'],['Việc làm PY','Số deal chuyển đổi sang chương trình việc làm (PY)'],['TN dự bị PTN','Số deal chuyển sang tiếng Nhật dự bị (PTN)'],['Tỷ lệ','= Deal / Lead'],['Sự kiện (CRM)','Số sự kiện ghi nhận trên CRM'],['Sự kiện ghi nhận','Số sự kiện đã tổ chức có trong Sổ danh bạ Đối ngoại'],['Nguồn',KPI.src||'CRM']]);w3['!cols']=[{wch:18},{wch:70}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,w1,'Theo trường');XLSX.utils.book_append_sheet(wb,w2,'Theo nhân sự');XLSX.utils.book_append_sheet(wb,w3,'Giải thích');
+ await saveFile('Ket_qua_doi_ngoai_CRM_'+(KPI.at||'').replace(/-/g,'')+'.xlsx',XLSX.write(wb,{type:'array',bookType:'xlsx'}));toast('Đã xuất file Excel');
+}
 async function qxlsx(){
  if(!dl){toast('Xuất file cần mở trang trong Claude');return}
  const pr=PR[st.pid],T=isT(pr.name);
@@ -773,6 +835,7 @@ async function csv(){
 document.addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.close)close();
+ if(t.dataset.a==='kxlsx'){kxlsx();return}
  if(t.dataset.m){st.m=t.dataset.m;$('#q').placeholder=PH[st.m];$('#q').inputMode=st.m==='phone'?'tel':'search';render();$('#q').focus();return}
  if(t.dataset.v){st.v=t.dataset.v;st.sel=null;$('#det').classList.remove('on');render();return}
  if(t.dataset.c!=null&&t.closest('#cats')){st.c=t.dataset.c;render();return}
@@ -857,7 +920,7 @@ async function unlock(email){
 }
 function staticBoot(){
  document.body.classList.add('static');canW=false;const g=$('#gate');
- const go=async(em,auto)=>{$('#gmsg').textContent='Đang mở…';try{const d=await unlock(em);P={};d.people.forEach(x=>P[x.id]=x);O={};d.orgs.forEach(x=>O[x.id]=x);EVT=d.events||{};loaded=1;g.classList.remove('on');
+ const go=async(em,auto)=>{$('#gmsg').textContent='Đang mở…';try{const d=await unlock(em);P={};d.people.forEach(x=>P[x.id]=x);O={};d.orgs.forEach(x=>O[x.id]=x);EVT=d.events||{};KPI=d.kpi||null;loaded=1;g.classList.remove('on');
   try{if($('#grm').checked||auto)localStorage.setItem('dbdn_em',em)}catch(_){}
   const f=document.createElement('div');f.className='sfoot';f.textContent='Bản tra cứu (chỉ xem) · dữ liệu cập nhật '+new Date(d.at).toLocaleString('vi-VN')+' · đăng nhập: '+em+' · ';const a=document.createElement('a');a.href='#';a.textContent='Đăng xuất';a.onclick=e=>{e.preventDefault();try{localStorage.removeItem('dbdn_em')}catch(_){}location.reload()};f.appendChild(a);document.body.insertBefore(f,$('.mb'));
   fillFilters();stats();render()}catch(e){$('#gmsg').textContent=e.message==='noaccess'?'Email này chưa được cấp quyền xem danh bạ.':'Không mở được dữ liệu, anh/chị thử lại.';g.classList.add('on')}};
@@ -885,6 +948,7 @@ async function saveFile(filename,data){
  db.collection('orgs').limit(1000).onSnapshot(s=>{O={};s.docs.forEach(d=>O[d.id]={...d.data(),id:d.id});done('o')},fail);
  db.collection('events').limit(500).onSnapshot(s=>{EVT={};s.docs.forEach(d=>EVT[d.id]=d.data());if(!loaded)return;const a=document.activeElement;if(st.v==='e'&&a&&a.closest&&a.closest('.pt'))return;render()},()=>{});
  db.collection('proposals').limit(200).onSnapshot(s=>{PR={};s.docs.forEach(d=>PR[d.id]=d.data());if(!loaded||st.v!=='q')return;const a=document.activeElement;if(st.pid&&a&&a.closest&&a.closest('#ptab')){const q=$('#qsum');if(q&&PR[st.pid])q.outerHTML=qSummary(PR[st.pid]);return}render()},()=>{});
+ db.collection('kpi').limit(50).onSnapshot(s=>{let b=null;s.docs.forEach(d=>{const x=d.data();if(x&&x.rows&&(!b||x.at>b.at))b=x});KPI=b;if(loaded&&(st.v==='k'||st.v==='o'))render()},()=>{});
  db.collection('log').orderBy('at','desc').limit(60).onSnapshot(s=>{LOG=s.docs.map(d=>d.data());if(loaded)render()},()=>{});
 })();
 }
