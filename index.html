@@ -135,6 +135,9 @@ article.d{padding:22px 22px 60px;position:sticky;top:0;align-self:start;max-heig
 .evc.up .evd{color:var(--red)}
 .evd small{display:block;font:500 12px "Be Vietnam Pro",sans-serif;color:var(--mut)}
 .evs{display:grid;gap:8px;margin:0}
+.stb{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;margin-top:3px;border:1px solid var(--rule);color:var(--mut)}
+.stb.yes{background:color-mix(in srgb,#1f7a4a 12%,transparent);color:#1f6b42;border-color:transparent}
+.stb.no{background:color-mix(in srgb,var(--red,#a3171d) 9%,transparent);color:#8a1c1c;border-color:transparent}
 .evs li{list-style:none;display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px dashed var(--rule);font-size:14px}
 @media(max-width:600px){.evc{grid-template-columns:64px minmax(0,1fr)}.evc>.ph{display:none}}
 #gate{position:fixed;inset:0;z-index:90;background:var(--gov);color:#fff;display:none;place-items:center;padding:20px}
@@ -343,15 +346,29 @@ function render(){
  detail();
 }
 function fl(k,v,cp){return v?`<div class="fl"><dt>${k}</dt><dd>${E(v)}${cp?` <button class="cp" data-cp="${E(v)}">Sao chép</button>`:''}</dd></div>`:''}
+
+/* lịch sử sự kiện của một thầy cô: sự kiện trong sổ + các dòng mời/khách mời trong lịch sử */
+const isEvK=k=>/sự kiện|khách mời|hội thảo|lễ /i.test(k)&&!/^đề xuất/i.test(k);
+function dOfK(k){const m=k.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:''}
+function stCls(s){return /không|vắng|từ chối/i.test(s)?'no':/tham dự|có mặt|đã dự/i.test(s)?'yes':'wait'}
+function pEvHist(p){
+ const out=[],dates=new Set();
+ evOf(p.id).forEach(([eid,e])=>{const g=e.guests[p.id]||{};dates.add(e.date);out.push({d:e.date||'',name:e.name,eid,st:g.st||'Đã mời',note:g.note||''})});
+ Object.entries(p.hist||{}).forEach(([k,v])=>{if(!isEvK(k))return;const d=dOfK(k);if(d&&dates.has(d))return;
+  const nm=k.replace(/^Khách mời\s*/i,'Khách mời sự kiện ').replace(/^Mời\s*/i,'');
+  const st=/không|từ chối/i.test(v)?'Không tham dự':/tham dự|tham gia/i.test(v)&&!/không/i.test(v)?'Tham dự':'Đã mời';out.push({d,name:nm,st,note:v})});
+ return out.sort((a,b)=>(b.d||'').localeCompare(a.d||''));
+}
 function detail(){
  const B=$('#dbody'),[t,id]=(st.sel||':').split(':');
  if(t==='p'&&P[id]){
-  const p=P[id],o=O[p.orgId]||{},h=p.hist||{},keys=[...EV,...Object.keys(h).filter(k=>!EV.includes(k))];
+  const p=P[id],o=O[p.orgId]||{},h=p.hist||{},keys=[...EV,...Object.keys(h).filter(k=>!EV.includes(k))].filter(k=>!isEvK(k)),eh=pEvHist(p),td=p.id&&eh.filter(x=>x.st==='Tham dự'&&x.d<=today()).length,kr=kOrg(p.orgId);
   B.innerHTML=`<div class="dos"><div class="dh"><span class="av ${lvk(p.level)}">${E(ini(p.name))}</span><div><h2>${E((p.dx?p.dx+' ':'')+p.name)}</h2><p>${E([p.role,p.unit].filter(Boolean).join(' · '))}</p><p><button class="cp" style="padding:0" data-o="${E(p.orgId)}">${E(oN(p))}</button></p></div></div>
   <dl style="margin:0">${fl('ĐT cá nhân',p.phone,1)}${fl('Email',p.email,1)}${fl('Sinh nhật',p.bday?(p.bday+(p.byear?'/'+p.byear:'')):(p.byear?'Năm '+p.byear:''))}${fl('Địa chỉ',p.addr||o.addr,1)}${fl('Tổng đài trường',o.tel,1)}${fl('Phụ trách',p.pic)}${fl('Nhóm chức vụ',p.group)}${fl('Mức kết nối',p.level)}${fl('Khu vực',p.kv)}${fl('Ghi chú',p.note)}${fl('Mã hồ sơ',p.id+(p.src?' · '+p.src:''))}</dl>
-  ${evOf(p.id).length?`<div class="sec"><h3>Sự kiện</h3><ul class="evs">${evOf(p.id).map(([eid,e])=>`<li><span>${E(fmtD(e.date)||'Chưa rõ ngày')}</span><span><button class="cp" style="padding:0" data-e="${E(eid)}">${E(e.name)}</button><br><span class="note">${E(e.guests[p.id].st||'')}${e.guests[p.id].note?' · '+E(e.guests[p.id].note):''}</span></span></li>`).join('')}</ul></div>`:''}
+  <div class="sec"><h3>Kết quả đối ngoại</h3><div class="crm">${[['Sự kiện tham dự',td],['Sự kiện được mời',eh.length],['Lead của trường',kr?kr['Lead']:''],['Việc làm PY',kr?kr['Deal PY']:''],['Học TN dự bị (PTN)',kr?kr['Deal PTN']:''],['Sự kiện của trường',kr?(+kr['Sự kiện']||0):'']].map(([l,v])=>`<div><b>${E(v===''||v==null?'–':Number(v).toLocaleString('vi-VN'))}</b><span>${l}</span></div>`).join('')}</div><p class="note" style="margin:6px 0 0">${kr?`Lead · PY · PTN tính theo trường ${E(oN(p))} (CRM chốt ${E(fmtD(KPI.at))}); CRM chưa tách theo từng thầy cô.`:'Trường này chưa có số liệu trên CRM.'}</p></div>
+  <div class="sec"><h3>Lịch sử tham gia sự kiện</h3>${eh.length?`<ul class="evs">${eh.map(x=>`<li><span>${E(x.d?fmtD(x.d):'Chưa rõ ngày')}</span><span>${x.eid?`<button class="cp" style="padding:0;text-align:left" data-e="${E(x.eid)}">${E(x.name)}</button>`:`<b style="font-weight:600">${E(x.name)}</b>`}<br><span class="stb ${stCls(x.st)}">${E(x.st)}</span>${x.note&&x.note!==x.st?` <span class="note">${E(x.note)}</span>`:''}</span></li>`).join('')}</ul>`:'<p class="note" style="margin:0">Chưa có sự kiện nào.</p>'}</div>
   <div class="sec"><h3>Thông tin gửi thư</h3><div class="mailblk">${E(mailTxt(p))}</div><p style="margin:8px 0 0"><button class="btn" data-cp="${E(mailTxt(p))}">Sao chép địa chỉ gửi thư</button></p></div>
-  <div class="sec"><h3>Lịch sử quà tặng &amp; mời sự kiện</h3><ul class="tl">${keys.map(k=>`<li class="${h[k]?'':'no'}"><span>${E(k)}</span><span>${E(h[k]||'—')}</span></li>`).join('')}</ul></div>
+  <div class="sec"><h3>Lịch sử quà tặng</h3><ul class="tl">${keys.map(k=>`<li class="${h[k]?'':'no'}"><span>${E(k)}</span><span>${E(h[k]||'—')}</span></li>`).join('')}</ul></div>
   <div class="dact">${canW?`<button class="btn p" data-a="edit">Sửa hồ sơ</button>`:''}<button class="btn" data-a="copyall">Sao chép thông tin</button>${canW?`<button class="btn" data-a="del">Xóa</button>`:''}</div></div>`;
  }else if(t==='o'&&O[id]){
   const o=O[id],ps=people().filter(p=>p.orgId===id).sort((a,b)=>(a.group||'9').localeCompare(b.group||'9')),kr=kOrg(id),c=kr||o.crm||{};
