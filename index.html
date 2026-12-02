@@ -415,10 +415,37 @@ function modernAddr(a){
  return {isOld:changed,newAddr:[...out,prov.startsWith('TP.')||CITYP.has(nd(prov))?(prov.startsWith('TP.')?prov:'TP. '+prov):'tỉnh '+prov].join(', '),why,prov,ward,needWard:changed&&!!ward};
 }
 const LOOKUP='https://fptshop.com.vn/tra-cuu-dia-chi';
-function addrBox(){const el=$('#e_addrx');if(!el)return;const v=$('#e_addr').value.trim(),m=modernAddr(v),aiN=el.dataset.ai||'';
+/* Bộ dữ liệu chuyển đổi đầy đủ phường/xã (vietnamadminunits, MIT) – tải khi cần */
+let AD=null,ADI=null,ADload=null;
+function loadAD(){if(AD)return Promise.resolve(AD);if(!ADload)ADload=fetch('addr.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{AD=d;const kp={},kn={};for(const[pk,v] of Object.entries(d.P))v.k.forEach(k=>kp[k]=pk);for(const[pk,v] of Object.entries(d.NPK))v.forEach(k=>kn[k]=pk);ADI={kp,kn};return d}).catch(()=>{ADload=null;return null});return ADload}
+const akey=x=>nd(x).replace(/[^a-z0-9]/g,''),akeyA=x=>String(x||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+function acands(seg){const t=nd(seg).trim(),out=new Set([akey(seg),akeyA(seg)]);const m=t.match(/^(p\.|p |phuong |xa |x\.|tt\.?|thi tran |q\.|quan |h\.|huyen |tx\.?|thi xa |tp\.?|t\.p\.?|thanh pho |tinh |t\.)\s*(.+)$/);if(m){out.add(akey(m[2]));out.add(akeyA(seg.replace(/^\s*\S+?[.\s]\s*/,'')))}return [...out].filter(Boolean)}
+function convAddr(a){
+ if(!AD||!a)return null;const seg=a.split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean),hit=(kws,c)=>c.some(x=>kws.includes(x));
+ let ip=-1,pk='',isNewP='';
+ for(let i=seg.length-1;i>=0&&ip<0;i--){const c=acands(seg[i]);for(const x of c){if(ADI.kp[x]){ip=i;pk=ADI.kp[x];break}}if(ip<0&&/^(viet ?nam)$/.test(nd(seg[i])))continue;if(ip<0)break}
+ if(ip<0)return null;
+ const ds=AD.D[pk]||{},ws=AD.W[pk]||{};let id=-1,dk='';
+ for(let i=ip-1;i>=0&&id<0;i--){const c=acands(seg[i]);for(const[k,v] of Object.entries(ds))if(hit(v.k,c)){id=i;dk=k;break}}
+ let iw=-1,wk='',wd=dk;const lim=id>=0?id:ip;
+ for(let i=lim-1;i>=0&&iw<0;i--){const c=acands(seg[i]);if(dk){for(const[k,v] of Object.entries(ws[dk]||{}))if(hit(v.k,c)){iw=i;wk=k;break}}else{const f=[];for(const[d2,wl] of Object.entries(ws))for(const[k,v] of Object.entries(wl))if(hit(v.k,c))f.push([d2,k]);if(f.length===1){iw=i;wk=f[0][1];wd=f[0][0]}}}
+ const np=AD.P[pk].np,npn=AD.NP[np];
+ if(id<0){const nw=AD.NW[np]||{};const lim2=ip;for(let i=lim2-1;i>=0;i--){const c=acands(seg[i]);const m=Object.entries(nw).find(([k,v])=>hit(v.k,c));if(m&&(iw<0||m[1].n.toLowerCase()===seg[i].toLowerCase())&&pk===np)return {changed:false,newAddr:a}}}
+ if(!wk||!wd){const street=seg.slice(0,id>=0?id:ip).filter((x,i)=>i!==iw);return {changed:pk!==np||id>=0,newAddr:[...street,npn].join(', '),needWard:true,oldP:AD.P[pk].n,oldD:dk?ds[dk].n:'',newP:npn}}
+ const mk=AD.M[pk+'_'+wd+'_'+wk];const keys=Array.isArray(mk)?mk:mk?[mk]:[];const nwn=k=>(AD.NW[np]&&AD.NW[np][k]&&AD.NW[np][k].n)||'';
+ const street=seg.slice(0,iw);
+ return {changed:true,newAddr:[...street,keys.length?nwn(keys[0]):ws[wd][wk].n,npn].join(', '),oldW:ws[wd][wk].n,oldD:(ds[wd]||{}).n||'',oldP:AD.P[pk].n,newW:keys.length?nwn(keys[0]):'',alts:keys.slice(1).map(nwn).filter(Boolean),newP:npn,needWard:!keys.length}
+}
+async function addrBox(){const el=$('#e_addrx');if(!el)return;const v=$('#e_addr').value.trim(),aiN=el.dataset.ai||'';
  if(!v){el.innerHTML='';return}
- const sug=aiN&&aiN!==v?aiN:(m&&m.isOld&&m.newAddr!==v?m.newAddr:'');
- el.innerHTML=sug||m&&m.needWard?`<div class="dupw" style="background:var(--soft)"><b>Địa chỉ trên thẻ có thể là địa chỉ cũ (trước 01/7/2025).</b>${sug?`<div style="margin-top:4px">Đề xuất địa chỉ mới: <b id="e_addrn">${E(sug)}</b>${aiN?' <span class="note">(Claude chuyển đổi)</span>':''}</div>`:''}${m&&m.why.length?`<div class="note">${E(m.why.join(' · '))}</div>`:''}<div class="note">Tên phường/xã có thể đã sáp nhập – anh đối chiếu lại trước khi lưu.</div><div class="mf" style="justify-content:flex-start;margin-top:8px">${sug?'<button class="btn p" type="button" data-a="usenewaddr">Dùng địa chỉ mới</button>':''}<a class="btn" href="${LOOKUP}" target="_blank" rel="noopener">Tra cứu phường/xã mới ↗</a></div></div>`:''}
+ await loadAD();if($('#e_addr')&&$('#e_addr').value.trim()!==v)return;
+ const c=convAddr(v),m=c?null:modernAddr(v);
+ let sug='',why=[],src='',alts=[],need=false;
+ if(c&&c.changed){sug=c.newAddr;src='Theo dữ liệu sắp xếp ĐVHC 2025';why=[c.oldW&&c.newW?c.oldW+(c.oldD?' ('+c.oldD+')':'')+' → '+c.newW:'',c.oldP&&c.oldP!==c.newP?c.oldP+' → '+c.newP:'',c.oldD&&!c.oldW?'bỏ cấp huyện '+c.oldD:''].filter(Boolean);alts=c.alts||[];need=c.needWard}
+ else if(!c&&m&&m.isOld){sug=m.newAddr;why=m.why;need=m.needWard;src='Ước lượng (chưa xác định được phường/xã)'}
+ if(aiN&&aiN!==v&&!(c&&c.changed&&!c.needWard)){sug=aiN;src='Claude chuyển đổi'}
+ if(!sug||sug===v){el.innerHTML='';return}
+ el.innerHTML=`<div class="dupw" style="background:var(--soft)"><b>Địa chỉ trên thẻ là địa chỉ cũ (trước 01/7/2025).</b><div style="margin-top:4px">Địa chỉ mới: <b id="e_addrn">${E(sug)}</b> <span class="note">(${E(src)})</span></div>${why.length?`<div class="note">${E(why.join(' · '))}</div>`:''}${alts.length?`<div class="note">Phường/xã cũ này được chia cho nhiều đơn vị mới, có thể là: ${E(alts.join(', '))} – anh kiểm tra theo số nhà/tuyến đường.</div>`:''}${need?'<div class="note">Chưa xác định được phường/xã mới – anh bấm Tra cứu để đối chiếu.</div>':''}<div class="mf" style="justify-content:flex-start;margin-top:8px"><button class="btn p" type="button" data-a="usenewaddr">Dùng địa chỉ mới</button><a class="btn" href="${LOOKUP}" target="_blank" rel="noopener">Tra cứu ↗</a></div></div>`}
 function useNewAddr(){const n=$('#e_addrn');if(!n)return;const old=$('#e_addr').value.trim(),nt=$('#e_note');$('#e_addr').value=n.textContent;if(old&&!nt.value.includes(old))nt.value=(nt.value?nt.value+' · ':'')+'Địa chỉ cũ trên danh thiếp: '+old;$('#e_addrx').dataset.ai='';addrBox();toast('Đã đổi sang địa chỉ mới')}
 /* ---------- trùng hồ sơ ---------- */
 function findDup(rec){const n=nd(coreN(rec.name)),ph=digits(rec.phone),em=(rec.email||'').toLowerCase();
