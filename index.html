@@ -370,10 +370,10 @@ function editP(p,isNew){
  ${inp('e_phone','ĐT cá nhân',p.phone)}${inp('e_email','Email',p.email)}
  ${inp('e_bday','Sinh nhật (dd/mm)',p.bday,{ph:'07/12'})}${inp('e_pic','Phụ trách Esuhai',p.pic)}
  ${inp('e_group','Nhóm chức vụ',p.group,{sel:['',...GRP]})}${inp('e_level','Mức kết nối',p.level,{sel:LV})}
- ${inp('e_addr','Địa chỉ (trống = địa chỉ trường)',p.addr,{full:1})}${inp('e_note','Ghi chú',p.note,{ta:2,full:1})}
+ ${inp('e_addr','Địa chỉ (trống = địa chỉ trường)',p.addr,{full:1})}<div class="full" id="e_addrx" data-ai="${E(p._addrNew||'')}"></div>${inp('e_note','Ghi chú',p.note,{ta:2,full:1})}
  ${inp('e_hist','Lịch sử quà / mời – mỗi dòng "Dịp: nội dung"',hs,{ta:4,full:1})}</div>
  <p class="note" id="e_msg"></p><div class="mf"><button class="btn" data-a="close">Hủy</button><button class="btn p" data-a="saveP" data-id="${E(isNew?'':p.id)}">Lưu hồ sơ</button></div>`;
- ov.classList.add('on');
+ ov.classList.add('on');addrBox();
  if(p._scan){const oe=Object.values(O).find(o=>nd(o.name)===nd(p.org)),d=findDup({id:'',name:p.name,org:p.org,orgId:oe?oe.id:oidOf(p.org),phone:p.phone,email:p.email}),b=$('#e_dup');
   if(d.length){const o=d[0].p;b.innerHTML=`<div class="dupw"><b>Đã có trong danh bạ:</b> ${E(nmP(o))} – ${E(oN(o))} <span class="note">(${E(d[0].why.join(', '))})</span><div class="mf" style="justify-content:flex-start;margin-top:8px"><button class="btn p" data-a="dcmp">So sánh &amp; chọn cập nhật</button><button class="btn" data-p="${E(o.id)}" data-close="1">Giữ thông tin cũ</button></div></div>`}
   else b.innerHTML='<div class="note" style="margin-top:6px">Người mới – chưa có trong danh bạ.</div>'}
@@ -392,6 +392,34 @@ function suggestDx(name,cat,nat){
  return {dx:fem?'Bà':'Ông',why:'Đối tác → Ông/Bà'};
 }
 function regDx(){const r=suggestDx($('#e_name').value,$('#e_cat').value,natOf($('#e_name').value,$('#e_org').value+' '+$('#e_email').value));$('#e_dx').value=r.dx;$('#e_dxh').textContent=r.why}
+/* ---------- địa chỉ mới sau sắp xếp ĐVHC 01/7/2025 (63 → 34 tỉnh, bỏ cấp huyện) ---------- */
+const NEWP=['Hà Nội','Huế','Lai Châu','Điện Biên','Sơn La','Lạng Sơn','Quảng Ninh','Thanh Hóa','Nghệ An','Hà Tĩnh','Cao Bằng','Tuyên Quang','Lào Cai','Thái Nguyên','Phú Thọ','Bắc Ninh','Hưng Yên','Hải Phòng','Ninh Bình','Quảng Trị','Đà Nẵng','Quảng Ngãi','Gia Lai','Khánh Hòa','Lâm Đồng','Đắk Lắk','TP. Hồ Chí Minh','Đồng Nai','Tây Ninh','Cần Thơ','Vĩnh Long','Đồng Tháp','Cà Mau','An Giang'];
+const CITYP=new Set(['ha noi','hue','hai phong','da nang','tp. ho chi minh','can tho']);
+const OLDP={'ha giang':'Tuyên Quang','yen bai':'Lào Cai','bac kan':'Thái Nguyên','bac can':'Thái Nguyên','vinh phuc':'Phú Thọ','hoa binh':'Phú Thọ','bac giang':'Bắc Ninh','thai binh':'Hưng Yên','hai duong':'Hải Phòng','ha nam':'Ninh Bình','nam dinh':'Ninh Bình','quang binh':'Quảng Trị','quang nam':'Đà Nẵng','kon tum':'Quảng Ngãi','binh dinh':'Gia Lai','ninh thuan':'Khánh Hòa','dak nong':'Lâm Đồng','binh thuan':'Lâm Đồng','phu yen':'Đắk Lắk','binh duong':'TP. Hồ Chí Minh','ba ria vung tau':'TP. Hồ Chí Minh','ba ria - vung tau':'TP. Hồ Chí Minh','br-vt':'TP. Hồ Chí Minh','brvt':'TP. Hồ Chí Minh','binh phuoc':'Đồng Nai','long an':'Tây Ninh','soc trang':'Cần Thơ','hau giang':'Cần Thơ','ben tre':'Vĩnh Long','tra vinh':'Vĩnh Long','tien giang':'Đồng Tháp','bac lieu':'Cà Mau','kien giang':'An Giang','thua thien hue':'Huế','thua thien - hue':'Huế',
+ 'vung tau':'TP. Hồ Chí Minh','ba ria':'TP. Hồ Chí Minh','thu dau mot':'TP. Hồ Chí Minh','di an':'TP. Hồ Chí Minh','thuan an':'TP. Hồ Chí Minh','my tho':'Đồng Tháp','rach gia':'An Giang','tan an':'Tây Ninh','phan thiet':'Lâm Đồng','phan rang':'Khánh Hòa','phan rang - thap cham':'Khánh Hòa','tuy hoa':'Đắk Lắk','quy nhon':'Gia Lai','tam ky':'Đà Nẵng','hoi an':'Đà Nẵng','dong hoi':'Quảng Trị','gia nghia':'Lâm Đồng','vi thanh':'Cần Thơ','dong xoai':'Đồng Nai','ha long':'Quảng Ninh','vinh yen':'Phú Thọ','viet tri':'Phú Thọ','bien hoa':'Đồng Nai'};
+const PALIAS={'tp hcm':'TP. Hồ Chí Minh','tp.hcm':'TP. Hồ Chí Minh','hcm':'TP. Hồ Chí Minh','ho chi minh':'TP. Hồ Chí Minh','sai gon':'TP. Hồ Chí Minh','tphcm':'TP. Hồ Chí Minh','ha noi':'Hà Nội','hn':'Hà Nội'};
+function modernAddr(a){
+ a=String(a||'').trim();if(!a)return null;
+ const seg=a.split(/\s*,\s*/).filter(Boolean),out=[],why=[];let prov='',ward='',changed=false;
+ const pk=x=>nd(x).replace(/^(tinh|thanh pho|tp\.?|t\.)\s*/,'').replace(/\s+/g,' ').trim();
+ for(let i=seg.length-1;i>=0;i--){let x=seg[i];const k=pk(x),kd=nd(x);
+  if(!prov){if(PALIAS[k]||PALIAS[kd.replace(/\s/g,'')]){prov=PALIAS[k]||PALIAS[kd.replace(/\s/g,'')];continue}
+   const np=NEWP.find(n=>pk(n)===k);
+   if(np){if(/^(tp\.?|thanh pho)\s/.test(kd)&&!CITYP.has(nd(np))&&i<seg.length-1){x='';why.push('“'+seg[i]+'” không còn là cấp huyện');changed=true}else{prov=np;continue}}
+   if(OLDP[k]){prov=OLDP[k];why.push(seg[i]+' → '+prov);changed=true;continue}
+   if(/^(viet nam|vietnam)$/.test(kd))continue}
+  if(/^(quan|q\.|huyen|h\.|thi xa|tx\.?|thanh pho|tp\.?)\s*\S/.test(kd)){const nm=pk(x.replace(/^(quận|huyện|thị xã|q\.|h\.|tx\.?)\s*/i,''));if(!prov&&OLDP[nm]){prov=OLDP[nm];changed=true;why.push(seg[i]+' → '+prov);continue}if(!prov&&(PALIAS[nm]||NEWP.find(n=>pk(n)===nm))){prov=PALIAS[nm]||NEWP.find(n=>pk(n)===nm);continue}why.push('bỏ cấp huyện “'+seg[i]+'”');changed=true;continue}
+  if(/^(phuong|xa|thi tran|p\.|x\.|tt\.?)\s*\S/.test(kd)){ward=x;if(/^(phuong|p\.)\s*\d+$/.test(kd)||/^(thi tran|tt\.?)/.test(kd)){changed=true;why.push('“'+x+'” đã đổi tên/sáp nhập')}}
+  if(x)out.unshift(x)}
+ if(!prov)return {isOld:changed,newAddr:a,why,prov:''};
+ return {isOld:changed,newAddr:[...out,prov.startsWith('TP.')||CITYP.has(nd(prov))?(prov.startsWith('TP.')?prov:'TP. '+prov):'tỉnh '+prov].join(', '),why,prov,ward,needWard:changed&&!!ward};
+}
+const LOOKUP='https://fptshop.com.vn/tra-cuu-dia-chi';
+function addrBox(){const el=$('#e_addrx');if(!el)return;const v=$('#e_addr').value.trim(),m=modernAddr(v),aiN=el.dataset.ai||'';
+ if(!v){el.innerHTML='';return}
+ const sug=aiN&&aiN!==v?aiN:(m&&m.isOld&&m.newAddr!==v?m.newAddr:'');
+ el.innerHTML=sug||m&&m.needWard?`<div class="dupw" style="background:var(--soft)"><b>Địa chỉ trên thẻ có thể là địa chỉ cũ (trước 01/7/2025).</b>${sug?`<div style="margin-top:4px">Đề xuất địa chỉ mới: <b id="e_addrn">${E(sug)}</b>${aiN?' <span class="note">(Claude chuyển đổi)</span>':''}</div>`:''}${m&&m.why.length?`<div class="note">${E(m.why.join(' · '))}</div>`:''}<div class="note">Tên phường/xã có thể đã sáp nhập – anh đối chiếu lại trước khi lưu.</div><div class="mf" style="justify-content:flex-start;margin-top:8px">${sug?'<button class="btn p" type="button" data-a="usenewaddr">Dùng địa chỉ mới</button>':''}<a class="btn" href="${LOOKUP}" target="_blank" rel="noopener">Tra cứu phường/xã mới ↗</a></div></div>`:''}
+function useNewAddr(){const n=$('#e_addrn');if(!n)return;const old=$('#e_addr').value.trim(),nt=$('#e_note');$('#e_addr').value=n.textContent;if(old&&!nt.value.includes(old))nt.value=(nt.value?nt.value+' · ':'')+'Địa chỉ cũ trên danh thiếp: '+old;$('#e_addrx').dataset.ai='';addrBox();toast('Đã đổi sang địa chỉ mới')}
 /* ---------- trùng hồ sơ ---------- */
 function findDup(rec){const n=nd(coreN(rec.name)),ph=digits(rec.phone),em=(rec.email||'').toLowerCase();
  return people().filter(p=>p.id!==rec.id).map(p=>{const why=[];if(n&&nd(coreN(p.name))===n&&(p.orgId===rec.orgId||nd(oN(p))===nd(rec.org)))why.push('trùng họ tên & đơn vị');else if(n&&nd(coreN(p.name))===n)why.push('trùng họ tên');if(ph.length>=9&&digits(p.phone)===ph)why.push('trùng SĐT');if(em&&(p.email||'').toLowerCase()===em&&!/^(info|stic|contact|admin)@/.test(em))why.push('trùng email');return {p,why}}).filter(x=>x.why.length&&!(x.why.length===1&&x.why[0]==='trùng họ tên'&&!x.p.orgId))}
@@ -501,7 +529,7 @@ async function readCard(){
  const m=$('#cmsg');m.textContent='Đang đọc danh thiếp…';
  if(!sample){try{const r=parseCard(await ocrCard(cardImg,m));editP({...r,_scan:1,_from:'',note:['Nhập từ danh thiếp '+new Date().toLocaleDateString('vi-VN'),r.tel&&'ĐT cơ quan: '+r.tel,r.web&&'Web: '+r.web].filter(Boolean).join(' · ')},true);$('#e_msg').textContent='Đã đọc xong bằng máy – anh kiểm tra lại từng ô (nhất là họ tên, chức vụ) trước khi lưu.'}catch(e){m.textContent='Không đọc được ảnh này, anh chụp lại rõ hơn hoặc nhập tay.'}return}
  const orgs=Object.values(O).map(o=>o.name).join(' | ');
- const prompt=`Đây là ảnh danh thiếp (có thể tiếng Việt, Anh hoặc Nhật). Trích xuất thông tin và trả về DUY NHẤT một JSON object với các khóa: cat ("Trường" nếu là trường/cơ sở đào tạo, "Đối tác" nếu là công ty/doanh nghiệp/cơ quan), nat (quốc tịch đoán theo tên và thông tin: "Việt Nam", "Nhật Bản", "Hàn Quốc" hoặc "Nước ngoài"), gender ("nam", "nữ" hoặc "" nếu không chắc), dx (danh xưng tiếng Việt: trường học dùng "Thầy"/"Cô"; doanh nghiệp/cơ quan dùng "Ông"/"Bà"; người nước ngoài dùng "Ông"/"Bà"), name (họ tên kèm học hàm học vị như "PGS.TS Nguyễn Văn A"), role (chức vụ), unit (khoa/phòng/bộ môn), org (tên trường/cơ quan bằng tiếng Việt, rút gọn kiểu "ĐH ..." / "CĐ ..."; nếu trùng một tên trong danh sách sau thì dùng đúng tên đó: ${orgs}), kv (tỉnh/thành), phone (di động, dạng "0912 345 678"), email, addr (địa chỉ), web, tel (số tổng đài/cơ quan). Khóa nào không có thì để chuỗi rỗng.`;
+ const prompt=`Đây là ảnh danh thiếp (có thể tiếng Việt, Anh hoặc Nhật). Trích xuất thông tin và trả về DUY NHẤT một JSON object với các khóa: cat ("Trường" nếu là trường/cơ sở đào tạo, "Đối tác" nếu là công ty/doanh nghiệp/cơ quan), nat (quốc tịch đoán theo tên và thông tin: "Việt Nam", "Nhật Bản", "Hàn Quốc" hoặc "Nước ngoài"), gender ("nam", "nữ" hoặc "" nếu không chắc), dx (danh xưng tiếng Việt: trường học dùng "Thầy"/"Cô"; doanh nghiệp/cơ quan dùng "Ông"/"Bà"; người nước ngoài dùng "Ông"/"Bà"), name (họ tên kèm học hàm học vị như "PGS.TS Nguyễn Văn A"), role (chức vụ), unit (khoa/phòng/bộ môn), org (tên trường/cơ quan bằng tiếng Việt, rút gọn kiểu "ĐH ..." / "CĐ ..."; nếu trùng một tên trong danh sách sau thì dùng đúng tên đó: ${orgs}), kv (tỉnh/thành), phone (di động, dạng "0912 345 678"), email, addr (địa chỉ đúng như in trên thẻ), addr_new (nếu địa chỉ trên thẻ dùng đơn vị hành chính cũ trước ngày 01/7/2025 thì chuyển sang địa chỉ mới theo Nghị quyết 202/2025/QH15 và các nghị quyết sắp xếp cấp xã năm 2025: bỏ cấp quận/huyện, dùng tên phường/xã mới và tỉnh/thành mới trong 34 tỉnh thành; nếu không chắc tên phường/xã mới thì giữ tên cũ; nếu địa chỉ đã là mới thì để chuỗi rỗng), web, tel (số tổng đài/cơ quan). Khóa nào không có thì để chuỗi rỗng.`;
  try{
   const r=await sample(prompt,{images:[cardImg],modelTier:'default'});
   const j=JSON.parse((r.text.match(/\{[\s\S]*\}/)||['{}'])[0]);
@@ -509,7 +537,7 @@ async function readCard(){
   const hit=Object.values(O).find(o=>nd(o.name)===nd(s('org')));
   const cat=s('cat')==='Trường'?'Trường':s('cat')?'Đối tác':(hit?catOf({orgId:hit.id}):'Đối tác'),nat=s('nat')||natOf(s('name'),s('org')+' '+s('email'));
   const sg=suggestDx(s('name')+(s('gender')==='nữ'?' Thị':''),cat,nat);const dx=s('dx')||sg.dx;
-  editP({cat,_from:'',_dxw:sg.why,_scan:1,dx,name:s('name'),role:s('role'),unit:s('unit'),org:hit?hit.name:s('org'),kv:s('kv')||(hit&&hit.kv)||'',phone:s('phone'),email:s('email'),addr:s('addr'),note:['Nhập từ danh thiếp '+new Date().toLocaleDateString('vi-VN'),s('tel')&&'ĐT cơ quan: '+s('tel'),s('web')&&'Web: '+s('web')].filter(Boolean).join(' · ')},true);
+  editP({cat,_from:'',_addrNew:s('addr_new'),_dxw:sg.why,_scan:1,dx,name:s('name'),role:s('role'),unit:s('unit'),org:hit?hit.name:s('org'),kv:s('kv')||(hit&&hit.kv)||'',phone:s('phone'),email:s('email'),addr:s('addr'),note:['Nhập từ danh thiếp '+new Date().toLocaleDateString('vi-VN'),s('tel')&&'ĐT cơ quan: '+s('tel'),s('web')&&'Web: '+s('web')].filter(Boolean).join(' · ')},true);
   $('#e_msg').textContent='Đã đọc xong – anh kiểm tra lại từng ô trước khi lưu.';
  }catch(e){m.textContent=e&&e.code==='not_granted'?'Chưa được cấp quyền "Hỏi Claude".':'Không đọc được ảnh này, anh thử ảnh rõ hơn hoặc nhập tay.'}
 }
@@ -600,6 +628,7 @@ document.addEventListener('change',e=>{
  else if(t.dataset&&t.dataset.qf){qset(t.dataset.qi,t.dataset.qf,t.type==='checkbox'?t.checked:t.value.trim())}
  else if(t.dataset&&t.dataset.eg){eSet(t.dataset.eg,{[t.dataset.ef]:t.value.trim()})}
  else if(t.id==='e_cat'){regDx()}
+ else if(t.id==='e_addr'){$('#e_addrx').dataset.ai='';addrBox()}
  else if(t.id==='qo'){st.qo=t.value;render()}
  else if(t.id==='qs'){st.qs=t.checked;render()}
 });
@@ -743,6 +772,7 @@ document.addEventListener('click',async e=>{
  else if(a==='csv')csv();
  else if(a==='more')moreSheet();
  else if(a==='regdx')regDx();
+ else if(a==='usenewaddr')useNewAddr();
  else if(a==='dkeep')dupResolve('keep');
  else if(a==='dcmp')saveP('');
  else if(a==='dnew')dupResolve('new');
