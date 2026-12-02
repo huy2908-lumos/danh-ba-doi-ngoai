@@ -121,7 +121,7 @@ article.d{padding:22px 22px 60px;position:sticky;top:0;align-self:start;max-heig
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:14px;z-index:80;display:none}
 .mb,.back,.fbtn{display:none}
 .hide{display:none!important}
-.static [data-a=add],.static [data-a=card],.static [data-v=q],.static [data-v=g],.static [data-a=seed]{display:none!important}
+.static [data-a=add],.static [data-v=q],.static [data-v=g],.static [data-a=seed]{display:none!important}
 .static .mb{grid-template-columns:repeat(4,1fr)}
 .ev{display:grid;gap:10px}
 .evc{border:1px solid var(--rule);border-left:4px solid var(--gov);border-radius:4px;background:var(--card);padding:12px 16px;text-align:left;display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%}
@@ -370,9 +370,13 @@ function editP(p,isNew){
  <p class="note" id="e_msg"></p><div class="mf"><button class="btn" data-a="close">Hủy</button><button class="btn p" data-a="saveP" data-id="${E(isNew?'':p.id)}">Lưu hồ sơ</button></div>`;
  ov.classList.add('on');
 }
+function qList(){try{return JSON.parse(localStorage.getItem('dbdn_queue')||'[]')}catch(_){return []}}
+function qTxt(x){return ['[Danh thiếp mới – '+x.at+']',[x.dx,x.name].filter(Boolean).join(' '),[x.role,x.unit].filter(Boolean).join(' – '),x.org,x.phone&&'ĐT: '+x.phone,x.email&&'Email: '+x.email,x.addr&&'Địa chỉ: '+x.addr,x.note].filter(Boolean).join('\n')}
+function queueModal(){const q=qList(),all=q.map(qTxt).join('\n\n');md.innerHTML=`<h2 class="serif">Danh thiếp chờ cập nhật (${q.length})</h2><p class="note">Bản web chỉ để xem nên danh thiếp được giữ trên máy này. Anh bấm "Sao chép tất cả", dán vào khung chat Claude để em cập nhật vào danh bạ.</p><div class="mailblk" style="max-height:45vh;overflow:auto">${E(all||'Chưa có danh thiếp nào.')}</div><div class="mf"><button class="btn" data-a="qclear">Xóa danh sách chờ</button><button class="btn" data-a="close">Đóng</button>${q.length?`<button class="btn p" data-cp="${E(all)}">Sao chép tất cả</button>`:''}</div>`;ov.classList.add('on')}
 async function saveP(id){
  const g=k=>$('#e_'+k).value.trim(),name=g('name'),org=g('org');
  if(!name||!org){$('#e_msg').textContent='Cần nhập Họ và tên và Trường / cơ quan.';return}
+ if(!db){const x={at:new Date().toLocaleString('vi-VN'),dx:g('dx'),name,role:g('role'),unit:g('unit'),org,phone:g('phone'),email:g('email'),addr:g('addr'),note:g('note')};const q=qList();q.push(x);try{localStorage.setItem('dbdn_queue',JSON.stringify(q))}catch(_){}queueModal();return}
  const hist={};g('hist').split('\n').forEach(l=>{const i=l.indexOf(':');if(i>0&&l.slice(i+1).trim())hist[l.slice(0,i).trim()]=l.slice(i+1).trim()});
  let oe=Object.values(O).find(o=>nd(o.name)===nd(org));
  const isNew=!id;
@@ -400,18 +404,51 @@ async function logIt(act,what){try{await db.collection('log').add({at:new Date()
 /* ---------- business card ---------- */
 let cardImg=null;
 function cardModal(){
- md.innerHTML=`<h2 class="serif">Nhập từ danh thiếp</h2>
- <div class="drop" id="drop"><span>Chụp hoặc chọn ảnh danh thiếp (mặt có tên). Có thể kéo thả ảnh vào đây.</span><input type="file" id="cf" accept="image/*" capture="environment"><img id="cimg" class="hide" alt="Ảnh danh thiếp"></div>
- <p class="note" id="cmsg">${sample?'Claude sẽ đọc tên, chức vụ, đơn vị, số điện thoại, email, địa chỉ; anh kiểm tra lại trước khi lưu.':'Chức năng đọc danh thiếp cần mở trang trong Claude và cho phép "Hỏi Claude".'}</p>
- <div class="mf"><button class="btn" data-a="close">Hủy</button><button class="btn p" data-a="readCard" ${sample?'':'disabled'}>Đọc danh thiếp</button></div>`;
+ md.innerHTML=`<h2 class="serif">Quét danh thiếp</h2>
+ <div class="drop" id="drop"><img id="cimg" class="hide" alt="Ảnh danh thiếp">
+ <input type="file" id="cf" accept="image/*" capture="environment" class="hide"><input type="file" id="cf2" accept="image/*" class="hide">
+ <button class="btn p" data-a="cam" style="min-height:52px;font-size:17px;width:100%">Mở camera chụp danh thiếp</button>
+ <button class="btn" data-a="pick">Chọn ảnh có sẵn</button></div>
+ <p class="note" id="cmsg">Chụp thẳng, đủ sáng, danh thiếp chiếm gần hết khung hình. Ảnh chụp xong sẽ tự đọc.</p>
+ <div class="mf"><button class="btn" data-a="close">Hủy</button><button class="btn p hide" data-a="readCard" id="crd">Đọc lại</button></div>`;
  ov.classList.add('on');cardImg=null;
- const setF=f=>{if(!f||!/^image\//.test(f.type))return;cardImg=f;const i=$('#cimg');i.src=URL.createObjectURL(f);i.classList.remove('hide')};
- $('#cf').onchange=e=>setF(e.target.files[0]);
+ const setF=f=>{if(!f||!/^image\//.test(f.type))return;cardImg=f;const i=$('#cimg');i.src=URL.createObjectURL(f);i.classList.remove('hide');$('#crd').classList.remove('hide');readCard()};
+ $('#cf').onchange=e=>setF(e.target.files[0]);$('#cf2').onchange=e=>setF(e.target.files[0]);
  const d=$('#drop');d.ondragover=e=>e.preventDefault();d.ondrop=e=>{e.preventDefault();setF(e.dataTransfer.files[0])};
+}
+/* OCR trong trình duyệt (bản web / GitHub) */
+function loadJs(src){return new Promise((ok,no)=>{if([...document.scripts].some(x=>x.src===src))return ok();const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function shrink(f){const b=await createImageBitmap(f);const k=Math.min(1,2000/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.35)';x.drawImage(b,0,0,c.width,c.height);return c}
+async function ocrCard(f,msg){
+ await loadJs('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+ const w=await Tesseract.createWorker(['vie','eng'],1,{logger:m=>{if(m.status==='recognizing text')msg.textContent='Đang đọc chữ… '+Math.round(m.progress*100)+'%';else if(/loading/.test(m.status))msg.textContent='Đang tải bộ đọc tiếng Việt (lần đầu hơi lâu)…'}});
+ const {data}=await w.recognize(await shrink(f));await w.terminate();return data.text||'';
+}
+function parseCard(t){
+ const L=t.split(/\n+/).map(x=>x.replace(/[|_~«»]+/g,' ').replace(/\s+/g,' ').trim()).filter(x=>x.length>1);
+ const all=L.join(' '),r={dx:'',name:'',role:'',unit:'',org:'',kv:'',phone:'',email:'',addr:'',web:'',tel:''};
+ const em=all.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/);if(em)r.email=em[0].toLowerCase();
+ const ph=[...all.matchAll(/(?:\+?84|0)[\s.\-()]*\d(?:[\s.\-()]*\d){7,10}/g)].map(m=>m[0].replace(/[^\d+]/g,'').replace(/^\+?84/,'0')).filter(x=>x.length>=10&&x.length<=11);
+ const fmt=x=>x.length===10?x.replace(/(\d{4})(\d{3})(\d{3})/,'$1 $2 $3'):x.replace(/(\d{3})(\d{4})(\d{4})/,'$1 $2 $3');
+ const mob=ph.find(x=>/^0[35789]/.test(x)),land=ph.find(x=>/^02/.test(x));if(mob)r.phone=fmt(mob);if(land)r.tel=fmt(land);
+ const wb=all.match(/(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:edu\.vn|com\.vn|gov\.vn|vn|com|edu|org)\b/i);if(wb&&!(r.email&&r.email.includes(wb[0].replace(/^(https?:\/\/)?(www\.)?/,''))))r.web=wb[0];
+ const isC=x=>/@|www|http|\d{6,}|(tel|fax|mobile|điện thoại|đt|email)\s*[:.]/i.test(x);
+ const ORG=/(trường|đại học|\bđh\b|cao đẳng|\bcđ\b|học viện|university|college|institute|công ty|company|tập đoàn|sở |ubnd)/i,UNIT=/(khoa|phòng|bộ môn|trung tâm|viện|ban |faculty|department|center|centre)/i,ROLE=/(hiệu trưởng|phó|trưởng|giám đốc|chủ tịch|chủ nhiệm|thư ký|giảng viên|chuyên viên|director|dean|head|manager|lecturer|president|rector)/i,TIT=/^(gs\.?|pgs\.?|ts\.?|ths\.?|ncs\.?|ks\.?|kts\.?|cn\.?|bs\.?|dr\.?|prof\.?)/i,ADR=/(số |\bsố\d|đường|phường|quận|huyện|tỉnh|tp\.|thành phố|street|ward|district|city|khu phố|ấp)/i;
+ for(const x of L){if(isC(x))continue;
+  if(!r.name&&(TIT.test(x)||(/^[A-ZÀ-Ỹ][\p{Ll}\p{Lu}]+(\s[A-ZÀ-Ỹ][\p{Ll}\p{Lu}]+){1,4}$/u.test(x)&&!ORG.test(x)&&!UNIT.test(x)&&!ROLE.test(x)))){r.name=x;continue}
+  if(!r.org&&ORG.test(x)){r.org=x;continue}
+  if(!r.role&&ROLE.test(x)&&x.length<90){const m=x.split(/\s[-–]\s|,\s/),k=m.findIndex((y,i)=>i>0&&UNIT.test(y)&&!ROLE.test(y));if(k>0&&!r.unit){r.role=m.slice(0,k).join(' – ');r.unit=m.slice(k).join(' – ')}else r.role=x;continue}
+  if(!r.unit&&UNIT.test(x)){r.unit=x;continue}
+  if(!r.addr&&ADR.test(x)){r.addr=x.replace(/^(địa chỉ|address|đc)\s*[:.]?\s*/i,'');continue}}
+ if(r.name&&r.name===r.name.toUpperCase())r.name=r.name.toLowerCase().replace(/(^|\s|\.)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+ r.name=r.name.replace(/^((?:gs|pgs|ts|ths|ncs|ks|kts|cn|bs)\.?\s*)+/i,m=>m.toUpperCase().replace(/THS/g,'ThS').replace(/\.(?=\S)/g,'.').replace(/\s+$/,' '));
+ if(r.org){const h=Object.values(O).map(o=>({o,s:toks(o.name+' '+(o.fullName||'')).map(nd).filter(w=>toks(r.org).map(nd).includes(w)).length})).sort((a,b)=>b.s-a.s)[0];if(h&&h.s>=2){r.org=h.o.name;r.kv=h.o.kv||''}}
+ return r;
 }
 async function readCard(){
  if(!cardImg){$('#cmsg').textContent='Anh chọn ảnh danh thiếp trước.';return}
  const m=$('#cmsg');m.textContent='Đang đọc danh thiếp…';
+ if(!sample){try{const r=parseCard(await ocrCard(cardImg,m));editP({...r,note:['Nhập từ danh thiếp '+new Date().toLocaleDateString('vi-VN'),r.tel&&'ĐT cơ quan: '+r.tel,r.web&&'Web: '+r.web].filter(Boolean).join(' · ')},true);$('#e_msg').textContent='Đã đọc xong bằng máy – anh kiểm tra lại từng ô (nhất là họ tên, chức vụ) trước khi lưu.'}catch(e){m.textContent='Không đọc được ảnh này, anh chụp lại rõ hơn hoặc nhập tay.'}return}
  const orgs=Object.values(O).map(o=>o.name).join(' | ');
  const prompt=`Đây là ảnh danh thiếp (có thể tiếng Việt, Anh hoặc Nhật). Trích xuất thông tin và trả về DUY NHẤT một JSON object với các khóa: dx ("Thầy" nếu nam là giảng viên/lãnh đạo trường, "Cô" nếu nữ; trống nếu không rõ), name (họ tên kèm học hàm học vị như "PGS.TS Nguyễn Văn A"), role (chức vụ), unit (khoa/phòng/bộ môn), org (tên trường/cơ quan bằng tiếng Việt, rút gọn kiểu "ĐH ..." / "CĐ ..."; nếu trùng một tên trong danh sách sau thì dùng đúng tên đó: ${orgs}), kv (tỉnh/thành), phone (di động, dạng "0912 345 678"), email, addr (địa chỉ), web, tel (số tổng đài/cơ quan). Khóa nào không có thì để chuỗi rỗng.`;
  try{
@@ -481,7 +518,7 @@ function eAddModal(){
  $('#qa').addEventListener('input',f);f();$('#qa').focus();
 }
 async function eSet(gid,obj){try{await db.doc('events/'+st.eid).update({guests:{[gid]:obj},updatedAt:new Date().toISOString()})}catch(e){toast('Không lưu được: '+(e.code||''))}}
-function moreSheet(){md.innerHTML=`<h2 class="serif">Chức năng khác</h2><div class="rcp">${[['v','o','Trường & cơ quan'],['v','b','Sinh nhật & bổ sung thông tin'],['v','g','Nhật ký cập nhật'],['a','card','Quét danh thiếp'],['a','add','Thêm thầy cô / đối tác'],['a','csv','Xuất danh bạ (CSV)']].map(([k,v,l])=>`<button class="btn" style="text-align:left" data-${k}="${v}" data-close="1">${l}</button>`).join('')}</div><div class="mf"><button class="btn" data-a="close">Đóng</button></div>`;ov.classList.add('on')}
+function moreSheet(){md.innerHTML=`<h2 class="serif">Chức năng khác</h2><div class="rcp">${[['v','o','Trường & cơ quan'],['v','b','Sinh nhật & bổ sung thông tin'],['v','g','Nhật ký cập nhật'],['a','card','Quét danh thiếp'],['a','queue','Danh thiếp chờ cập nhật'],['a','add','Thêm thầy cô / đối tác'],['a','csv','Xuất danh bạ (CSV)']].map(([k,v,l])=>`<button class="btn" style="text-align:left" data-${k}="${v}" data-close="1">${l}</button>`).join('')}</div><div class="mf"><button class="btn" data-a="close">Đóng</button></div>`;ov.classList.add('on')}
 /* ---------- mail ---------- */
 const nmP=p=>[p.dx,p.name].filter(Boolean).join(' ');
 const optP=p=>nmP(p)+' — '+oN(p);
@@ -651,6 +688,10 @@ document.addEventListener('click',async e=>{
  else if(a==='readCard')readCard();
  else if(a==='csv')csv();
  else if(a==='more')moreSheet();
+ else if(a==='cam')$('#cf').click();
+ else if(a==='pick')$('#cf2').click();
+ else if(a==='queue')queueModal();
+ else if(a==='qclear'){try{localStorage.removeItem('dbdn_queue')}catch(_){}queueModal()}
  else if(a==='enew')eModal('');
  else if(a==='eedit')eModal(st.eid);
  else if(a==='esave')eSave(t.dataset.id);
