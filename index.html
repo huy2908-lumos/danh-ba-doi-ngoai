@@ -122,7 +122,9 @@ article.d{padding:22px 22px 60px;position:sticky;top:0;align-self:start;max-heig
 .mb,.back,.fbtn{display:none}
 .hide{display:none!important}
 .static [data-a=add],.static [data-v=q],.static [data-v=g],.static [data-a=seed]{display:none!important}
-.static .mb{grid-template-columns:repeat(4,1fr)}
+.mb .scan{color:var(--red)!important;font-weight:600}
+.scanb{display:grid;place-items:center;width:52px;height:52px;margin-top:-22px;border-radius:50%;background:var(--red);color:#fff;box-shadow:0 0 0 4px var(--card)}
+.mb .scan svg{width:26px;height:26px}
 .ev{display:grid;gap:10px}
 .evc{border:1px solid var(--rule);border-left:4px solid var(--gov);border-radius:4px;background:var(--card);padding:12px 16px;text-align:left;display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%}
 .evc.up{border-left-color:var(--red)}
@@ -197,7 +199,7 @@ article.d{padding:22px 22px 60px;position:sticky;top:0;align-self:start;max-heig
    <path d="M50 31l4.4 13.6H68.7L57.2 53l4.4 13.6L50 58.2 38.4 66.6 42.8 53 31.3 44.6h14.3z" fill="#f3d27a"/></svg>
   <div class="mt"><small>Ban Đối ngoại · Esuhai Group</small><h1>Sổ danh bạ Đối ngoại</h1></div>
   <div class="stats" id="stats"></div>
-  <div class="acts"><button class="btn g" data-a="card">Quét danh thiếp</button><button class="btn g" data-a="csv">Xuất CSV</button><button class="btn p" data-a="add">+ Thêm thầy cô</button></div>
+  <div class="acts"><button class="btn p" data-a="card" style="display:inline-flex;gap:8px;align-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg>Quét danh thiếp</button><button class="btn g" data-a="csv">Xuất CSV</button><button class="btn g" data-a="add">+ Thêm thầy cô</button></div>
  </div>
  <nav class="tabs" role="tablist"><button class="tab" data-v="p" role="tab">Danh bạ</button><button class="tab" data-v="o" role="tab">Trường &amp; cơ quan</button><button class="tab" data-v="e" role="tab">Sự kiện</button><button class="tab" data-v="m" role="tab">Gửi thư</button><button class="tab" data-v="q" role="tab">Đề xuất quà</button><button class="tab" data-v="b" role="tab">Sinh nhật &amp; bổ sung</button><button class="tab" data-v="g" role="tab">Nhật ký cập nhật</button></nav>
 </header>
@@ -217,7 +219,7 @@ article.d{padding:22px 22px 60px;position:sticky;top:0;align-self:start;max-heig
  </aside>
 
  <section class="l">
-  <div class="lh" id="lh"><div class="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Gõ để tra cứu…" autocomplete="off"></div><button class="btn fbtn" data-a="fopen">Bộ lọc</button><button class="btn fbtn" data-a="card">Danh thiếp</button></div>
+  <div class="lh" id="lh"><div class="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Gõ để tra cứu…" autocomplete="off"></div><button class="btn fbtn" data-a="fopen">Bộ lọc</button></div>
   <div class="modes pOnly" id="cats"><button data-c="">Tất cả</button><button data-c="Trường">Trường</button><button data-c="Đối tác">Đối tác</button><button data-c="Bạn học">Bạn học</button></div>
   <div class="modes pOnly" id="modes" role="tablist"><button data-m="all">Mọi thông tin</button><button data-m="name">Tên thầy cô</button><button data-m="org">Trường</button><button data-m="role">Chức vụ</button><button data-m="unit">Khoa / ngành</button><button data-m="phone">Số ĐT</button></div>
   <div class="cnt" id="cnt">Đang tải dữ liệu…</div>
@@ -230,7 +232,7 @@ article.d{padding:22px 22px 60px;position:sticky;top:0;align-self:start;max-heig
 <nav class="mb" role="tablist">
  <button data-v="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Danh bạ</button>
  <button data-v="e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3"/></svg>Sự kiện</button>
- <button data-v="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="9" width="18" height="11" rx="1"/><path d="M12 9v11M3 13h18M12 9c-2-4-6-4-6-1.5S9 9 12 9c3 0 6-.5 6-1.5S14 5 12 9"/></svg>Quà</button>
+ <button data-a="card" class="scan" aria-label="Quét danh thiếp"><span class="scanb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg></span>Quét thẻ</button>
  <button data-v="m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Gửi thư</button>
  <button data-a="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Thêm</button>
 </nav>
@@ -518,7 +520,7 @@ function eAddModal(){
  $('#qa').addEventListener('input',f);f();$('#qa').focus();
 }
 async function eSet(gid,obj){try{await db.doc('events/'+st.eid).update({guests:{[gid]:obj},updatedAt:new Date().toISOString()})}catch(e){toast('Không lưu được: '+(e.code||''))}}
-function moreSheet(){md.innerHTML=`<h2 class="serif">Chức năng khác</h2><div class="rcp">${[['v','o','Trường & cơ quan'],['v','b','Sinh nhật & bổ sung thông tin'],['v','g','Nhật ký cập nhật'],['a','card','Quét danh thiếp'],['a','queue','Danh thiếp chờ cập nhật'],['a','add','Thêm thầy cô / đối tác'],['a','csv','Xuất danh bạ (CSV)']].map(([k,v,l])=>`<button class="btn" style="text-align:left" data-${k}="${v}" data-close="1">${l}</button>`).join('')}</div><div class="mf"><button class="btn" data-a="close">Đóng</button></div>`;ov.classList.add('on')}
+function moreSheet(){md.innerHTML=`<h2 class="serif">Chức năng khác</h2><div class="rcp">${[['v','q','Đề xuất quà 20/11 · Tết'],['v','o','Trường & cơ quan'],['v','b','Sinh nhật & bổ sung thông tin'],['v','g','Nhật ký cập nhật'],['a','card','Quét danh thiếp'],['a','queue','Danh thiếp chờ cập nhật'],['a','add','Thêm thầy cô / đối tác'],['a','csv','Xuất danh bạ (CSV)']].map(([k,v,l])=>`<button class="btn" style="text-align:left" data-${k}="${v}" data-close="1">${l}</button>`).join('')}</div><div class="mf"><button class="btn" data-a="close">Đóng</button></div>`;ov.classList.add('on')}
 /* ---------- mail ---------- */
 const nmP=p=>[p.dx,p.name].filter(Boolean).join(' ');
 const optP=p=>nmP(p)+' — '+oN(p);
