@@ -122,6 +122,9 @@ article.d{padding:22px 22px 60px;position:sticky;top:0;align-self:start;max-heig
 .mb,.back,.fbtn{display:none}
 .hide{display:none!important}
 .static [data-a=add],.static [data-v=q],.static [data-v=g],.static [data-a=seed]{display:none!important}
+.scanres{border:1px solid var(--rule);border-left:4px solid var(--red);border-radius:4px;padding:12px 14px;background:var(--soft);display:grid;gap:4px}
+.scanres .stat-badge{justify-self:start}
+.dupw{margin-top:8px;padding:10px 12px;border-radius:4px;background:var(--redsoft);color:var(--ink)}
 .mb .scan{color:var(--red)!important;font-weight:600}
 .scanb{display:grid;place-items:center;width:52px;height:52px;margin-top:-22px;border-radius:50%;background:var(--red);color:#fff;box-shadow:0 0 0 4px var(--card)}
 .mb .scan svg{width:26px;height:26px}
@@ -358,7 +361,7 @@ function inp(id,lab,v,o={}){return `<label class="${o.full?'full':''}">${lab}${o
 function editP(p,isNew){
  p=Object.assign({cat:'',dx:'',name:'',role:'',unit:'',org:'',kv:'',phone:'',email:'',bday:'',addr:'',pic:'',group:'',level:'D – Chưa tương tác',note:'',hist:{}},p||{});
  const hs=Object.entries(p.hist||{}).map(([k,v])=>k+': '+v).join('\n');
- md.innerHTML=`<h2 class="serif">${isNew?'Thêm thầy cô / đối tác':'Sửa hồ sơ'}</h2>${p._from?`<p class="note" style="margin:0">${E(p._from)}</p>`:''}
+ md.innerHTML=`<h2 class="serif">${p._scan?'Kết quả quét danh thiếp':isNew?'Thêm thầy cô / đối tác':'Sửa hồ sơ'}</h2>${p._scan?`<div class="scanres"><span class="stat-badge ok">${E(p.cat==='Trường'?'Trường':p.cat||'Đối tác')}</span> <b class="serif" style="font-size:20px">${E([p.dx,p.name].filter(Boolean).join(' '))}</b><div class="note">${E([p.role,p.unit,p.org].filter(Boolean).join(' · '))}${p.phone?' · '+E(p.phone):''}</div><div id="e_dup"></div></div>`:''}
  <datalist id="dlO">${Object.values(O).map(o=>`<option value="${E(o.name)}">`).join('')}</datalist>
  <datalist id="dlK">${[...new Set(people().map(x=>x.kv).filter(Boolean))].map(k=>`<option value="${E(k)}">`).join('')}</datalist>
  <div class="g2">${inp('e_cat','Phân loại',p.cat||catOf(p),{sel:['Trường','Đối tác','Bạn học']})}${inp('e_dx','Danh xưng',p.dx,{sel:[...new Set(['','Thầy','Cô','Ông','Bà','Anh','Chị','Mr.','Ms.',p.dx])]})}<p class="note full" style="margin:-4px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="e_dxh">${E(p._dxw||'')}</span><button class="cp" type="button" data-a="regdx">Gợi ý danh xưng</button></p>${inp('e_name','Họ và tên *',p.name,{ph:'VD: PGS.TS Nguyễn Văn A'})}
@@ -371,6 +374,9 @@ function editP(p,isNew){
  ${inp('e_hist','Lịch sử quà / mời – mỗi dòng "Dịp: nội dung"',hs,{ta:4,full:1})}</div>
  <p class="note" id="e_msg"></p><div class="mf"><button class="btn" data-a="close">Hủy</button><button class="btn p" data-a="saveP" data-id="${E(isNew?'':p.id)}">Lưu hồ sơ</button></div>`;
  ov.classList.add('on');
+ if(p._scan){const oe=Object.values(O).find(o=>nd(o.name)===nd(p.org)),d=findDup({id:'',name:p.name,org:p.org,orgId:oe?oe.id:oidOf(p.org),phone:p.phone,email:p.email}),b=$('#e_dup');
+  if(d.length){const o=d[0].p;b.innerHTML=`<div class="dupw"><b>Đã có trong danh bạ:</b> ${E(nmP(o))} – ${E(oN(o))} <span class="note">(${E(d[0].why.join(', '))})</span><div class="mf" style="justify-content:flex-start;margin-top:8px"><button class="btn p" data-a="dcmp">So sánh &amp; chọn cập nhật</button><button class="btn" data-p="${E(o.id)}" data-close="1">Giữ thông tin cũ</button></div></div>`}
+  else b.innerHTML='<div class="note" style="margin-top:6px">Người mới – chưa có trong danh bạ.</div>'}
 }
 /* ---------- danh xưng theo quốc tịch & doanh nghiệp ---------- */
 const COMP=/(công ty|cty\b|company|co\.?,?\s*ltd|corporation|\bcorp\b|\binc\b|\bjsc\b|tập đoàn|group\b|株式会社|有限会社|holdings|enterprise)/i;
@@ -380,14 +386,12 @@ const coreN=n=>String(n||'').replace(/\(.*?\)/g,'').replace(/^((gs|pgs|ts|ths|nc
 function natOf(name,txt){const t=(txt||'')+' '+name;if(/[぀-ヿ一-鿿]/.test(t)||/(japan|日本|\.jp\b|tokyo|osaka|nagoya|yokohama|株式会社)/i.test(t))return 'Nhật Bản';const w=coreN(name).split(/\s+/);if(VNS.test(w[0]||'')||/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(name))return 'Việt Nam';if(/(korea|\.kr\b|seoul)/i.test(t))return 'Hàn Quốc';return w.length?'Nước ngoài':''}
 function femJP(n){const g=coreN(n).split(/\s+/);const x=(g.length>1?(/^[A-Z]+$/.test(g[0])?g[1]:g[g.length-1]):g[0]||'').toLowerCase();return /(ko|mi|ka|na|yo|ri|e|ho|ki|sa|nae|ae)$/.test(x)&&!/(suke|hiko|taka|nori|aki|ki?yoshi|hide)$/.test(x)}
 function suggestDx(name,cat,nat){
- const n=coreN(name),f=/\bthị\b/i.test(n),m=/\bvăn\b/i.test(n);
- if(nat&&nat!=='Việt Nam'){const fem=nat==='Nhật Bản'?femJP(name):false;return {dx:fem?'Bà':'Ông',why:`Tên ${nat}: dùng Ông/Bà (thư tiếng Anh: ${fem?'Ms.':'Mr.'}${nat==='Nhật Bản'?', tiếng Nhật: …様':''}). Giới tính đoán theo tên – anh kiểm tra lại.`}}
- const sure=f||m,fem=f;
- if(cat==='Trường')return {dx:fem?'Cô':'Thầy',why:'Trường học: Thầy/Cô'+(sure?'':' (chưa rõ giới tính – mặc định Thầy)')};
- if(cat==='Bạn học')return {dx:fem?'Chị':'Anh',why:'Bạn học: Anh/Chị'+(sure?'':' (chưa rõ giới tính)')};
- return {dx:fem?'Bà':'Ông',why:'Đối tác doanh nghiệp (Việt Nam): Ông/Bà'+(sure?'':' (chưa rõ giới tính – mặc định Ông)')};
+ const n=coreN(name),fem=nat&&nat!=='Việt Nam'?femJP(name):/(^|\s)thị(\s|$)/i.test(n);
+ if(cat==='Trường')return {dx:fem?'Cô':'Thầy',why:'Trường → Thầy/Cô'};
+ if(cat==='Bạn học')return {dx:fem?'Chị':'Anh',why:'Bạn học → Anh/Chị'};
+ return {dx:fem?'Bà':'Ông',why:'Đối tác → Ông/Bà'};
 }
-function regDx(){const r=suggestDx($('#e_name').value,$('#e_cat').value,natOf($('#e_name').value,$('#e_org').value+' '+$('#e_email').value));$('#e_dx').value=r.dx;$('#e_dxh').textContent='Gợi ý danh xưng: '+r.dx+' – '+r.why}
+function regDx(){const r=suggestDx($('#e_name').value,$('#e_cat').value,natOf($('#e_name').value,$('#e_org').value+' '+$('#e_email').value));$('#e_dx').value=r.dx;$('#e_dxh').textContent=r.why}
 /* ---------- trùng hồ sơ ---------- */
 function findDup(rec){const n=nd(coreN(rec.name)),ph=digits(rec.phone),em=(rec.email||'').toLowerCase();
  return people().filter(p=>p.id!==rec.id).map(p=>{const why=[];if(n&&nd(coreN(p.name))===n&&(p.orgId===rec.orgId||nd(oN(p))===nd(rec.org)))why.push('trùng họ tên & đơn vị');else if(n&&nd(coreN(p.name))===n)why.push('trùng họ tên');if(ph.length>=9&&digits(p.phone)===ph)why.push('trùng SĐT');if(em&&(p.email||'').toLowerCase()===em&&!/^(info|stic|contact|admin)@/.test(em))why.push('trùng email');return {p,why}}).filter(x=>x.why.length&&!(x.why.length===1&&x.why[0]==='trùng họ tên'&&!x.p.orgId))}
@@ -489,13 +493,13 @@ function parseCard(t){
   const h=Object.values(O).filter(o=>cmp===(o.type==='Doanh nghiệp')).map(o=>{const od=dt(o.name+' '+(o.fullName||''));let n=0;ro.forEach(w=>{if(od.has(w))n++});return {o,s:n/Math.max(1,Math.min(ro.size,od.size))}}).sort((a,b)=>b.s-a.s)[0];
   if(h&&h.s>=0.6&&ro.size){r.org=h.o.name;r.kv=h.o.kv||''}}
  r.cat=COMP.test(r.org)||(COMP.test(all)&&!SCHOOL.test(r.org))?'Đối tác':SCHOOL.test(r.org)?'Trường':'Đối tác';
- r.nat=natOf(r.name,all);const sg=suggestDx(r.name,r.cat,r.nat);r.dx=sg.dx;r._dxw='Gợi ý danh xưng: '+sg.dx+' – '+sg.why;
+ r.nat=natOf(r.name,all);const sg=suggestDx(r.name,r.cat,r.nat);r.dx=sg.dx;r._dxw=sg.why;
  return r;
 }
 async function readCard(){
  if(!cardImg){$('#cmsg').textContent='Anh chọn ảnh danh thiếp trước.';return}
  const m=$('#cmsg');m.textContent='Đang đọc danh thiếp…';
- if(!sample){try{const r=parseCard(await ocrCard(cardImg,m));editP({...r,_from:'Đọc từ danh thiếp'+(r.nat?' · quốc tịch đoán: '+r.nat:'')+' · '+r.cat,note:['Nhập từ danh thiếp '+new Date().toLocaleDateString('vi-VN'),r.tel&&'ĐT cơ quan: '+r.tel,r.web&&'Web: '+r.web].filter(Boolean).join(' · ')},true);$('#e_msg').textContent='Đã đọc xong bằng máy – anh kiểm tra lại từng ô (nhất là họ tên, chức vụ) trước khi lưu.'}catch(e){m.textContent='Không đọc được ảnh này, anh chụp lại rõ hơn hoặc nhập tay.'}return}
+ if(!sample){try{const r=parseCard(await ocrCard(cardImg,m));editP({...r,_scan:1,_from:'',note:['Nhập từ danh thiếp '+new Date().toLocaleDateString('vi-VN'),r.tel&&'ĐT cơ quan: '+r.tel,r.web&&'Web: '+r.web].filter(Boolean).join(' · ')},true);$('#e_msg').textContent='Đã đọc xong bằng máy – anh kiểm tra lại từng ô (nhất là họ tên, chức vụ) trước khi lưu.'}catch(e){m.textContent='Không đọc được ảnh này, anh chụp lại rõ hơn hoặc nhập tay.'}return}
  const orgs=Object.values(O).map(o=>o.name).join(' | ');
  const prompt=`Đây là ảnh danh thiếp (có thể tiếng Việt, Anh hoặc Nhật). Trích xuất thông tin và trả về DUY NHẤT một JSON object với các khóa: cat ("Trường" nếu là trường/cơ sở đào tạo, "Đối tác" nếu là công ty/doanh nghiệp/cơ quan), nat (quốc tịch đoán theo tên và thông tin: "Việt Nam", "Nhật Bản", "Hàn Quốc" hoặc "Nước ngoài"), gender ("nam", "nữ" hoặc "" nếu không chắc), dx (danh xưng tiếng Việt: trường học dùng "Thầy"/"Cô"; doanh nghiệp/cơ quan dùng "Ông"/"Bà"; người nước ngoài dùng "Ông"/"Bà"), name (họ tên kèm học hàm học vị như "PGS.TS Nguyễn Văn A"), role (chức vụ), unit (khoa/phòng/bộ môn), org (tên trường/cơ quan bằng tiếng Việt, rút gọn kiểu "ĐH ..." / "CĐ ..."; nếu trùng một tên trong danh sách sau thì dùng đúng tên đó: ${orgs}), kv (tỉnh/thành), phone (di động, dạng "0912 345 678"), email, addr (địa chỉ), web, tel (số tổng đài/cơ quan). Khóa nào không có thì để chuỗi rỗng.`;
  try{
@@ -505,7 +509,7 @@ async function readCard(){
   const hit=Object.values(O).find(o=>nd(o.name)===nd(s('org')));
   const cat=s('cat')==='Trường'?'Trường':s('cat')?'Đối tác':(hit?catOf({orgId:hit.id}):'Đối tác'),nat=s('nat')||natOf(s('name'),s('org')+' '+s('email'));
   const sg=suggestDx(s('name')+(s('gender')==='nữ'?' Thị':''),cat,nat);const dx=s('dx')||sg.dx;
-  editP({cat,_from:'Claude đọc danh thiếp · '+cat+(nat?' · quốc tịch: '+nat:''),_dxw:'Gợi ý danh xưng: '+dx+' – '+sg.why.replace(/ \(chưa rõ giới tính[^)]*\)/,s('gender')?'':'$&'),dx,name:s('name'),role:s('role'),unit:s('unit'),org:hit?hit.name:s('org'),kv:s('kv')||(hit&&hit.kv)||'',phone:s('phone'),email:s('email'),addr:s('addr'),note:['Nhập từ danh thiếp '+new Date().toLocaleDateString('vi-VN'),s('tel')&&'ĐT cơ quan: '+s('tel'),s('web')&&'Web: '+s('web')].filter(Boolean).join(' · ')},true);
+  editP({cat,_from:'',_dxw:sg.why,_scan:1,dx,name:s('name'),role:s('role'),unit:s('unit'),org:hit?hit.name:s('org'),kv:s('kv')||(hit&&hit.kv)||'',phone:s('phone'),email:s('email'),addr:s('addr'),note:['Nhập từ danh thiếp '+new Date().toLocaleDateString('vi-VN'),s('tel')&&'ĐT cơ quan: '+s('tel'),s('web')&&'Web: '+s('web')].filter(Boolean).join(' · ')},true);
   $('#e_msg').textContent='Đã đọc xong – anh kiểm tra lại từng ô trước khi lưu.';
  }catch(e){m.textContent=e&&e.code==='not_granted'?'Chưa được cấp quyền "Hỏi Claude".':'Không đọc được ảnh này, anh thử ảnh rõ hơn hoặc nhập tay.'}
 }
@@ -740,6 +744,7 @@ document.addEventListener('click',async e=>{
  else if(a==='more')moreSheet();
  else if(a==='regdx')regDx();
  else if(a==='dkeep')dupResolve('keep');
+ else if(a==='dcmp')saveP('');
  else if(a==='dnew')dupResolve('new');
  else if(a==='dupd')dupResolve('upd');
  else if(a==='cam')$('#cf').click();
