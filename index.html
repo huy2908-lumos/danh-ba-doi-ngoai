@@ -102,6 +102,8 @@ article.d{padding:22px 22px 60px;position:sticky;top:0;align-self:start;max-heig
 .crm span{font-size:12px;color:var(--mut)}
 .bd{display:grid;grid-template-columns:70px 64px minmax(0,1fr);gap:10px;align-items:center;padding:10px 18px;border-top:1px solid var(--rule)}
 .bd .n{font:600 20px Literata,serif;color:var(--red);white-space:nowrap}
+.row.bd{grid-template-columns:64px 104px 1fr}
+.row.bd .tag{justify-self:start;white-space:nowrap}
 .miss{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;padding:0 18px 16px}
 .miss div{border:1px solid var(--rule);border-radius:4px;padding:10px 12px}
 .miss b{font:600 24px Literata,serif;display:block}
@@ -135,6 +137,10 @@ article.d{padding:22px 22px 60px;position:sticky;top:0;align-self:start;max-heig
 .evc.up .evd{color:var(--red)}
 .evd small{display:block;font:500 12px "Be Vietnam Pro",sans-serif;color:var(--mut)}
 .evs{display:grid;gap:8px;margin:0}
+.bdb{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:0 18px 10px;padding:9px 12px;border:1px solid var(--rule);border-left:3px solid var(--red,#a3171d);border-radius:4px;background:var(--card);font-size:14px}
+.bdb .cp{padding:0;font-size:14px}
+.pubr{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}
+.pubr .cp,.pubr .btn{flex:none;font-size:13px}
 .stb{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;margin-top:3px;border:1px solid var(--rule);color:var(--mut)}
 .stb.yes{background:color-mix(in srgb,#1f7a4a 12%,transparent);color:#1f6b42;border-color:transparent}
 .stb.no{background:color-mix(in srgb,var(--red,#a3171d) 9%,transparent);color:#8a1c1c;border-color:transparent}
@@ -330,15 +336,15 @@ function render(){
  if(st.v==='p'){
   const r=filtP();$('#cnt').textContent=st.q?`${r.length} kết quả`:`${r.length} / ${people().length} người`;
   if(st.m==='mail'){const rr=st.q?r:r.slice(0,30);L.innerHTML=(st.q?'':'<p class="note" style="padding:0 18px">Gõ tên thầy cô hoặc trường để lọc; đang hiện 30 người đầu.</p>')+(rr.length?rr.map(p=>{const o=O[p.orgId]||{};return `<div class="lbl"><span class="to">${E([p.dx,p.name].filter(Boolean).join(' '))}</span><span>${E([p.role,p.unit].filter(Boolean).join(' – '))}</span><span>${E(oF(p))}</span><span>${E(p.addr||o.addr||'Chưa có địa chỉ')}</span>${(p.phone||o.tel)?`<span class="note">ĐT: ${E(p.phone||('tổng đài '+o.tel))}</span>`:''}<span class="ac"><button class="btn" data-cp="${E(mailTxt(p))}">Sao chép địa chỉ</button><button class="btn" data-p="${E(p.id)}">Xem hồ sơ</button></span></div>`}).join(''):'<div class="empty">Không có kết quả phù hợp.</div>');}
-  else L.innerHTML=r.length?r.map(p=>`<button class="row" data-p="${E(p.id)}" aria-current="${st.sel==='p:'+p.id}"><span class="av ${lvk(p.level)}">${E(ini(p.name))}</span><span><div class="nm">${E((p.dx?p.dx+' ':'')+p.name)}</div><div class="sub">${E([p.role,p.unit].filter(Boolean).join(' · '))}</div><div class="sub">${E(oN(p))}</div></span><span class="right"><span class="tag ${lvk(p.level)}">${E((p.level||'').split('–')[1]||'')}</span>${p.phone?`<span class="ph">${E(p.phone)}</span>`:''}</span></button>`).join(''):'<div class="empty">Không có kết quả phù hợp.</div>';
+  else L.innerHTML=(st.q?'':bdBanner())+(r.length?'':'')+(r.length?r.map(p=>`<button class="row" data-p="${E(p.id)}" aria-current="${st.sel==='p:'+p.id}"><span class="av ${lvk(p.level)}">${E(ini(p.name))}</span><span><div class="nm">${E((p.dx?p.dx+' ':'')+p.name)}</div><div class="sub">${E([p.role,p.unit].filter(Boolean).join(' · '))}</div><div class="sub">${E(oN(p))}</div></span><span class="right"><span class="tag ${lvk(p.level)}">${E((p.level||'').split('–')[1]||'')}</span>${p.phone?`<span class="ph">${E(p.phone)}</span>`:''}</span></button>`).join(''):'<div class="empty">Không có kết quả phù hợp.</div>');
  }else if(st.v==='o'){
   const r=filtO();$('#cnt').textContent=`${r.length} trường · cơ quan`;
-  L.innerHTML=r.map(o=>`<button class="row" data-o="${E(o.id)}" aria-current="${st.sel==='o:'+o.id}"><span class="av">${E((o.type||'Đ')[0])}</span><span><div class="nm">${E(o.name)}</div><div class="sub">${E([o.type,o.kv,o.tel].filter(Boolean).join(' · '))}</div></span><span class="right"><span class="ph">${cntOf(o.id)} người</span>${o.eval?`<span class="tag ${o.eval==='Mạnh'?'A':o.eval==='Trung bình'?'B':''}">${E(o.eval)}</span>`:''}</span></button>`).join('');
+  L.innerHTML=r.map(o=>`<button class="row" data-o="${E(o.id)}" aria-current="${st.sel==='o:'+o.id}"><span class="av">${E((o.type||'Đ')[0])}</span><span><div class="nm">${E(o.name)}</div><div class="sub">${E([o.type,o.branch||((o.pub&&o.pub.units||[]).length?(o.pub.units.length+' phân hiệu/cơ sở'):''),o.kv].filter(Boolean).join(' · '))}</div>${o.web?`<div class="sub">🌐 ${E(o.web.replace(/^https?:\/\//,''))}</div>`:''}</span><span class="right"><span class="ph">${cntOf(o.id)} người</span>${o.pub?`<span class="note" style="font-size:11px">web ${E(fmtD(o.pub.checkedAt))}</span>`:''}${o.eval?`<span class="tag ${o.eval==='Mạnh'?'A':o.eval==='Trung bình'?'B':''}">${E(o.eval)}</span>`:''}</span></button>`).join('');
  }else if(st.v==='b'){
   const ps=people(),up=ps.map(p=>({p,d:bdays(p.bday)})).filter(x=>x.d!=null).sort((a,b)=>a.d-b.d);
   $('#cnt').textContent=`${up.length} người đã có ngày sinh`;
   const m=[['Thiếu ĐT cá nhân',ps.filter(p=>!p.phone).length],['Thiếu email',ps.filter(p=>!p.email).length],['Thiếu ngày sinh',ps.filter(p=>!p.bday).length],['Chưa rõ tên',ps.filter(p=>/chưa rõ/i.test(p.name)).length]];
-  L.innerHTML=`<p style="padding:0 18px 12px;margin:0"><button class="btn p" data-v="q">Đề xuất quà 20/11 · Tết</button></p><div class="miss">${m.map(([l,n])=>`<div><b>${n}</b><span class="note">${l}</span></div>`).join('')}</div>`+(up.length?up.map(({p,d})=>`<button class="row bd" data-p="${E(p.id)}"><span class="n">${E(p.bday)}</span><span class="tag ${d<=7?'A':d<=30?'B':''}">${d===0?'Hôm nay':'còn '+d+' ngày'}</span><span><div class="nm">${E((p.dx?p.dx+' ':'')+p.name)}</div><div class="sub">${E(oN(p))}</div></span></button>`).join(''):'<div class="empty">Chưa có ngày sinh nào.</div>');
+  L.innerHTML=`<p style="padding:0 18px 12px;margin:0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" data-a="ics">📅 Thêm lịch nhắc sinh nhật</button><button class="btn" data-v="q">Đề xuất quà 20/11 · Tết</button></p><p class="note" style="padding:0 18px 10px;margin:0">File lịch (.ics) nhập 1 lần vào Google Calendar / iPhone / Outlook: tự lặp hằng năm, nhắc trước 7 ngày và trước 1 ngày.</p><div class="miss">${m.map(([l,n])=>`<div><b>${n}</b><span class="note">${l}</span></div>`).join('')}</div>`+(up.length?up.map(({p,d})=>`<button class="row bd" data-p="${E(p.id)}"><span class="n">${E(p.bday)}</span><span class="tag ${d<=7?'A':d<=30?'B':''}">${d===0?'Hôm nay':'còn '+d+' ngày'}</span><span><div class="nm">${E((p.dx?p.dx+' ':'')+p.name)}</div><div class="sub">${E(oN(p))}${bdGifts(p).length?' · 🎁 đã tặng '+bdGifts(p).join(', '):''}</div></span></button>`).join(''):'<div class="empty">Chưa có ngày sinh nào.</div>');
  }else{
   $('#cnt').textContent=`${LOG.length} cập nhật gần nhất`;
   L.innerHTML=LOG.length?LOG.map(g=>`<div class="lg"><time>${E(new Date(g.at).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}))}</time><span><b>${E(g.act)}</b> · ${E(g.what)}${g.by?` <span class="note">(${E(g.by)})</span>`:''}</span></div>`).join(''):'<div class="empty">Chưa có cập nhật nào.</div>';
@@ -359,6 +365,32 @@ function pEvHist(p){
   const st=/không|từ chối/i.test(v)?'Không tham dự':/tham dự|tham gia/i.test(v)&&!/không/i.test(v)?'Tham dự':'Đã mời';out.push({d,name:nm,st,note:v})});
  return out.sort((a,b)=>(b.d||'').localeCompare(a.d||''));
 }
+
+/* ---------- sinh nhật: nhắc lịch + lịch sử quà sinh nhật ---------- */
+const bdGifts=p=>Object.keys(p.hist||{}).filter(k=>/^sinh nhật\s*\d{4}/i.test(k)).map(k=>k.match(/\d{4}/)[0]).sort();
+function icsExport(){
+ const ps=people().filter(p=>/^\d{1,2}\/\d{1,2}$/.test(p.bday||'')),pad=n=>String(n).padStart(2,'0'),y=new Date().getFullYear(),now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const esc=t=>String(t||'').replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Esuhai Ban Doi ngoai//So danh ba//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Sinh nhật thầy cô – Ban Đối ngoại','X-WR-TIMEZONE:Asia/Ho_Chi_Minh'];
+ ps.forEach(p=>{const [d,m]=p.bday.split('/').map(Number),dt=`${y}${pad(m)}${pad(d)}`,nx=new Date(y,m-1,d+1),de=`${nx.getFullYear()}${pad(nx.getMonth()+1)}${pad(nx.getDate())}`,g=bdGifts(p);
+  L.push('BEGIN:VEVENT',`UID:bd-${p.id}@sodanhba-esuhai`,`DTSTAMP:${now}`,`DTSTART;VALUE=DATE:${dt}`,`DTEND;VALUE=DATE:${de}`,'RRULE:FREQ=YEARLY',
+   `SUMMARY:${esc('🎂 Sinh nhật '+[p.dx,p.name].filter(Boolean).join(' ')+' – '+oN(p))}`,
+   `DESCRIPTION:${esc([p.role,p.unit].filter(Boolean).join(' – ')+'\n'+oF(p)+(p.phone?'\nĐT: '+p.phone:'')+(p.pic?'\nPhụ trách: '+p.pic:'')+(g.length?'\nĐã tặng quà sinh nhật: '+g.join(', '):''))}`,
+   'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P7D',`DESCRIPTION:${esc('Còn 7 ngày: chuẩn bị quà sinh nhật '+p.name)}`,'END:VALARM',
+   'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT16H',`DESCRIPTION:${esc('Ngày mai sinh nhật '+p.name)}`,'END:VALARM','END:VEVENT')});
+ L.push('END:VCALENDAR');
+ saveFile('Lich_sinh_nhat_thay_co_BanDoiNgoai.ics',new TextEncoder().encode(L.join('\r\n')).buffer).then(()=>toast(`Đã xuất lịch nhắc ${ps.length} sinh nhật`));
+}
+function bdBanner(){const up=people().map(p=>({p,d:bdays(p.bday)})).filter(x=>x.d!=null&&x.d<=14).sort((a,b)=>a.d-b.d);if(!up.length)return '';
+ return `<div class="bdb"><b>🎂 Sắp sinh nhật</b>${up.slice(0,6).map(({p,d})=>`<button class="cp" data-p="${E(p.id)}">${E((p.dx?p.dx+' ':'')+p.name.replace(/^(PGS\.?\s*TS\.?|GS\.?\s*TS\.?|TS\.|ThS\.(NCS)?|ThS)\s*/i,''))} <span class="note">${d===0?'hôm nay':d===1?'ngày mai':'còn '+d+' ngày'}</span></button>`).join('')}${up.length>6?`<button class="cp" data-v="b">+${up.length-6} người</button>`:''}</div>`}
+/* ---------- thông tin công khai từ website trường (chỉ bổ sung, không xóa) ---------- */
+function pubSec(o){const w=o.pub;if(!w)return '';const ps=people().filter(p=>p.orgId===o.id);const inDb=n=>{const c=coreN(n);return ps.find(p=>coreN(p.name)===c)};
+ return `<div class="sec"><h3>Thông tin công khai trên website <span class="note" style="font-weight:400">· kiểm tra ${E(fmtD(w.checkedAt)||'')}</span></h3>
+ <dl style="margin:0">${fl('Tên chính thức',w.fullName,1)}${fl('Mã số thuế',w.mst,1)}${fl('Địa chỉ',w.addr,1)}${fl('Website',w.web)}${fl('Điện thoại',w.tel,1)}</dl>
+ ${(w.units||[]).length?`<p class="note" style="margin:10px 0 4px"><b>Phân hiệu · cơ sở · chi nhánh</b></p><ul class="evs">${w.units.map(u=>`<li><span>${E(u.kind||'Cơ sở')}</span><span><b style="font-weight:600">${E(u.name)}</b>${u.addr?`<br><span class="note">${E(u.addr)}</span>`:''}</span></li>`).join('')}</ul>`:''}
+ ${(w.staff||[]).length?`<p class="note" style="margin:10px 0 4px"><b>Lãnh đạo · vị trí công tác (${w.staff.length})</b></p>${w.staff.map((x,i)=>{const p=inDb(x.name);return `<div class="pubr"><span><b>${E(x.name)}</b><br><span class="note">${E([x.role,x.unit].filter(Boolean).join(' · '))}</span></span>${p?`<button class="cp" data-p="${E(p.id)}">✓ Trong danh bạ${p.role&&x.role&&!nd(x.role.replace(/\s*\(.*\)/,'')).includes(nd(p.role))?' · chức vụ khác':''}</button>`:canW?`<button class="btn" data-a="pubadd" data-i="${i}">+ Thêm vào danh bạ</button>`:'<span class="note">Chưa có trong danh bạ</span>'}</div>`}).join('')}`:''}
+ ${(w.src||[]).length?`<p class="note" style="margin:8px 0 0">Nguồn: ${w.src.map(u=>`<a href="${E(u)}" target="_blank" rel="noopener">${E(u.replace(/^https?:\/\//,'').slice(0,60))}</a>`).join(' · ')}</p>`:''}
+ <p class="note" style="margin:6px 0 0">Thông tin web chỉ bổ sung, không xóa dữ liệu đã có trong sổ.</p></div>`}
 function detail(){
  const B=$('#dbody'),[t,id]=(st.sel||':').split(':');
  if(t==='p'&&P[id]){
@@ -373,9 +405,10 @@ function detail(){
  }else if(t==='o'&&O[id]){
   const o=O[id],ps=people().filter(p=>p.orgId===id).sort((a,b)=>(a.group||'9').localeCompare(b.group||'9')),kr=kOrg(id),c=kr||o.crm||{};
   B.innerHTML=`<div class="dos"><div class="dh"><span class="av">${E((o.type||'Đ')[0])}</span><div><h2>${E(o.name)}</h2><p>${E([o.type,o.kv].filter(Boolean).join(' · '))}</p></div></div>
-  <dl style="margin:0">${fl('Tên đầy đủ',o.fullName,1)}${fl('Địa chỉ',o.addr,1)}${fl('Tổng đài',o.tel,1)}${fl('Mã số thuế',o.mst,1)}${fl('Website',o.web)}${fl('Phụ trách CRM',o.crmOwner)}${fl('Đánh giá',o.eval)}${fl('Ghi chú',o.note)}</dl>
+  <dl style="margin:0">${fl('Tên đầy đủ',o.fullName,1)}${fl('Loại hình',o.branch)}${fl('Địa chỉ',o.addr,1)}${fl('Tổng đài',o.tel,1)}${fl('Mã số thuế',o.mst,1)}${fl('Website',o.web)}${fl('Phụ trách CRM',o.crmOwner)}${fl('Đánh giá',o.eval)}${fl('Ghi chú',o.note)}</dl>
   ${(kr||o.crm)?`<div class="sec"><h3>Số liệu CRM (${kr?E(fmtD(KPI.at)):'11/02/2026'}) &amp; điểm chạm</h3><div class="crm">${[['Lead',c['Lead']],['PCL',c['PCL']],['Việc làm PY',c['Deal PY']],['Học TN dự bị (PTN)',c['Deal PTN']],['Sự kiện CRM',c['Sự kiện']],['Sự kiện ghi nhận',evCnt(id)],['Lượt quà',(o.touch||{})['quà']],['Lượt mời',(o.touch||{})['mời']]].map(([l,v])=>`<div><b>${E(v===''||v==null?'–':Number(v).toLocaleString('vi-VN'))}</b><span>${l}</span></div>`).join('')}</div>${rankLine(id)}</div>`:''}
   ${evOrg(id).length?`<div class="sec"><h3>Sự kiện với trường</h3><ul class="evs">${evOrg(id).map(([eid,e])=>`<li><span>${E(fmtD(e.date)||'Chưa rõ ngày')}</span><span><button class="cp" style="padding:0" data-e="${E(eid)}">${E(e.name)}</button> <span class="stat-badge ${e.status==='Đã tổ chức'?'':'ok'}">${E(e.status||'')}</span></span></li>`).join('')}</ul></div>`:''}
+  ${pubSec(o)}
   <div class="sec"><h3>${ps.length} thầy cô · đầu mối</h3>${ps.map(p=>`<button class="row" style="padding:9px 0" data-p="${E(p.id)}"><span class="av ${lvk(p.level)}">${E(ini(p.name))}</span><span><div class="nm">${E((p.dx?p.dx+' ':'')+p.name)}</div><div class="sub">${E([p.role,p.unit].filter(Boolean).join(' · '))}</div></span><span class="ph">${E(p.phone||'')}</span></button>`).join('')||'<p class="note">Chưa có người liên hệ.</p>'}</div>
   <div class="dact">${canW?`<button class="btn p" data-a="oedit">Sửa thông tin trường</button><button class="btn" data-a="addhere">+ Thêm người vào trường</button>`:''}</div></div>`;
  }else B.innerHTML='<div class="empty">Chọn một thầy cô hoặc trường để xem hồ sơ.</div>';
@@ -880,6 +913,8 @@ document.addEventListener('click',async e=>{
  const a=t.dataset.a,[ty,id]=(st.sel||':').split(':');
  if(a==='add'){if(!db)return toast('Cần mở trong Claude để thêm');editP({},true)}
  else if(a==='addhere'){editP({org:O[id].name,kv:O[id].kv,addr:''},true)}
+ else if(a==='pubadd'){const o=O[id],x=(o.pub.staff||[])[+t.dataset.i];if(x)editP({cat:'Trường',dx:x.dx||'',name:x.name,role:x.role||'',unit:x.unit||'',org:o.name,kv:o.kv,email:x.email||'',addr:'',note:'Bổ sung từ website trường ('+fmtD(o.pub.checkedAt)+')'},true)}
+ else if(a==='ics'){icsExport()}
  else if(a==='edit')editP(P[id],false);
  else if(a==='oedit')editO({...O[id],id});
  else if(a==='saveP')saveP(t.dataset.id);
